@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Momcozy W2 · 交互 Demo</title>
+<link rel="preload" as="image" href="references/w2-product-hq.webp" fetchpriority="high">
+<style>
+@font-face{font-family:"Aeonik Soft Pro";src:url("assets/fonts/AeonikSoftPro-Regular.otf") format("opentype");font-style:normal;font-weight:400;font-display:block}
+@font-face{font-family:"Aeonik Soft Pro";src:url("assets/fonts/AeonikSoftPro-SemiBold.otf") format("opentype");font-style:normal;font-weight:600;font-display:block}
+:root{color-scheme:light;--pink:#d8908d;--pink-deep:#a84f4d}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;overflow-x:hidden;background:#fff}
+body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-serif;display:grid;place-items:center;min-height:100vh}
+.demo{position:relative;width:min(94vw,1600px);margin:18px auto;display:grid;grid-template-columns:minmax(320px,.5fr) minmax(0,1fr);grid-template-areas:"flows device" "flows guide";align-items:center;column-gap:clamp(16px,2vw,30px);row-gap:6px;user-select:none;-webkit-user-select:none}
+.device{grid-area:device;position:relative;width:min(100%,calc(74vh * 664 / 486));aspect-ratio:664/486;justify-self:center;--ui-shift-y:.541875%}
+.product{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.nightlight-glow{position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .6s ease-in-out}
+.device.night-on .nightlight-glow{opacity:1}
+@media(prefers-reduced-motion:reduce){.nightlight-glow{transition:none}}
+.screen{position:absolute;z-index:2;left:50%;top:calc(53.3% - 10px + var(--ui-shift-y));width:13.22175%;height:12.64375%;transform:translate(-50%,-50%);object-fit:fill;mix-blend-mode:screen;pointer-events:none;image-rendering:auto}
+.screen.hidden{opacity:0}
+.motion{position:absolute;z-index:3;left:50%;top:calc(53.3% - 10px + var(--ui-shift-y));width:13.22175%;height:12.64375%;transform:translate(-50%,-50%);object-fit:contain;object-position:center bottom;mix-blend-mode:screen;pointer-events:none;image-rendering:pixelated;display:none}
+.motion.heating-animation{top:calc(55.65% - 10px + var(--ui-shift-y));width:12.163%;height:7.948%}
+.motion.red-animation{top:calc(55.92% - 10px + var(--ui-shift-y));width:10.578%;height:7.406%}
+.ripple-video{position:absolute;z-index:3;left:50%;top:calc(54.2% - 10px + var(--ui-shift-y));width:13.22175%;height:5.058%;transform:translateX(-50%);object-fit:fill;mix-blend-mode:screen;pointer-events:none;display:none}
+.ripple-video.show{display:block}
+.overlay{position:absolute;z-index:4;left:50%;top:calc(53.3% - 10px + var(--ui-shift-y));width:13.22175%;height:12.64375%;transform:translate(-50%,-50%);mix-blend-mode:screen;pointer-events:none;image-rendering:auto}
+.overlay.hidden{opacity:0}
+
+.motion.show{display:block}
+.key{position:absolute;z-index:4;display:block;border:0;padding:0;margin:0;background:transparent;cursor:none;touch-action:none;-webkit-tap-highlight-color:transparent;border-radius:50%;transform:translate(-50%,-50%);outline:none}
+.key::before,.key::after{content:"";position:absolute;left:var(--tap-x,50%);top:var(--tap-y,50%);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
+.key::before{width:34%;aspect-ratio:1;border:1.5px solid rgba(255,255,255,.72);opacity:0;transform:translate(-50%,-50%) scale(.35)}
+.key::after{width:28px;height:28px;background:rgba(255,255,255,.6);opacity:0;transform:translate(-50%,-50%) scale(.82);transition:opacity .12s ease,transform .12s ease}
+.key:hover::after{opacity:.84;transform:translate(-50%,-50%) scale(1)}
+.key:focus-visible::after{opacity:.9;transform:translate(-50%,-50%) scale(1)}
+.key:active::after,.key.pressing::after{opacity:.95;background:rgba(255,255,255,.66);transform:translate(-50%,-50%) scale(.9)}
+.key.tapped::after{animation:tap-dot-expand .56s cubic-bezier(.18,.67,.3,1) both}
+.key.holding::before,.key.hold-done::before{left:50%;top:50%;width:62%;opacity:.96;border:0;background:conic-gradient(from -90deg,rgba(255,255,255,.72) 0 var(--hold-progress,0%),rgba(255,255,255,.16) var(--hold-progress,0%) 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 1.25px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 1.25px));transform:translate(-50%,-50%) scale(1)}
+.key.hold-done::before{--hold-progress:100%;animation:hold-finish .42s ease-out forwards}
+@keyframes tap-dot-expand{0%{opacity:.82;width:28px;height:28px;background:rgba(255,255,255,.6);transform:translate(-50%,-50%) scale(1)}55%{opacity:.48;background:rgba(255,255,255,.4)}100%{opacity:0;width:60px;height:60px;background:rgba(255,255,255,.24);transform:translate(-50%,-50%) scale(1.25)}}
+@keyframes hold-finish{0%{opacity:.92;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.key::after{transition:none}.key.tapped::after,.key.hold-done::before{animation-duration:.01ms}}
+/* Six hit targets aligned to the molded physical keys in the reference photo. */
+.heat{left:18%;top:56.4%;width:7.7%;height:13.8%}
+.red{left:25.4%;top:54.8%;width:7.7%;height:13.8%}
+.power{left:35.3%;top:54.6%;width:8.3%;height:14%}
+.mode{left:65.2%;top:53.6%;width:8.6%;height:14%}
+.plus{left:74.8%;top:54.6%;width:8.2%;height:14%}
+.minus{left:84%;top:56.1%;width:8%;height:14%}
+.guide{grid-area:guide;width:min(100%,760px);justify-self:center;padding:12px 10px 10px;border:0;border-radius:0;background:transparent;color:#202124}
+.guide-head{display:flex;align-items:baseline;gap:7px;margin:0 2px 10px}
+.guide-title{font:600 12px/1.2 "Aeonik Soft Pro",Arial,sans-serif;letter-spacing:.01em;color:#484d52}
+.guide-kicker{font:400 9px/1.2 "Aeonik Soft Pro",Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#868c91}
+.guide-items{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch}
+.guide-item{display:flex;min-width:0;min-height:67px;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:5px 3px;text-align:center}
+.guide-item+.guide-item{border-left:1px solid rgba(30,35,40,.04)}
+.guide-icon{display:grid;place-items:center;width:28px;height:28px;flex:0 0 auto;border-radius:9px;background:rgba(244,244,245,.58);color:#666c71;box-shadow:none}
+.guide-glyph{display:block;width:15px;height:15px;object-fit:contain}
+.guide-plus-glyph{position:relative;width:15px;height:15px}
+.guide-plus-glyph img{position:absolute;inset:auto;object-fit:fill}
+.guide-plus-glyph img:first-child{left:0;top:6.8px;width:15px;height:1.4px}
+.guide-plus-glyph img:last-child{left:6.8px;top:0;width:1.4px;height:15px}
+.guide-minus-glyph{display:block;width:15px;height:1.4px;object-fit:fill}
+.guide-mode-source{display:block;width:17px;height:auto;object-fit:contain;flex:0 0 auto}
+.guide-label{font:600 11px/1.1 "Aeonik Soft Pro",Arial,"PingFang SC",sans-serif;color:#3f454a;white-space:nowrap}
+.guide-detail{font:400 9px/1.2 "Aeonik Soft Pro",Arial,"PingFang SC",sans-serif;color:#7d848a;white-space:nowrap}
+.guide-power{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(30,35,40,.07);font:400 10px/1.3 "Aeonik Soft Pro",Arial,"PingFang SC",sans-serif;color:#737a80;text-align:center}
+.guide-power svg{width:13px;height:13px;flex:0 0 auto;fill:none;stroke:#73787d;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.guide-power strong{font-weight:600;color:#484d52}
+.system-flows{grid-area:flows;padding:15px 14px;border:1px solid rgba(30,35,40,.08);border-radius:16px;background:rgba(255,255,255,.96);box-shadow:0 4px 16px rgba(22,28,35,.045);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#202124}
+.system-flows-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 11px}
+.system-flows-heading{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.system-flows-title{font:600 14px/1.25 "Aeonik Soft Pro",Arial,sans-serif;color:#34383c}
+.system-flows-subtitle{font:400 9px/1.3 "Aeonik Soft Pro",Arial,sans-serif;letter-spacing:.02em;color:#92969b}
+.result-picker{display:flex;gap:3px;padding:3px;border-radius:999px;background:#f1f2f2}
+.flow-card{display:flex;min-width:0;flex-direction:column;gap:7px;padding:9px 0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.flow-card+.flow-card{border-top:1px solid rgba(30,35,40,.075)}
+.flow-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.flow-card-title{font:600 10px/1.1 "Aeonik Soft Pro",Arial,"PingFang SC",sans-serif;color:#353a3e}
+.flow-card-label{display:none}
+.flow-card .result-button{padding:4px 8px;font-size:8px}
+.result-button{border:0;border-radius:999px;padding:5px 10px;background:transparent;color:#777d82;font:400 9px/1 "Aeonik Soft Pro",Arial,"PingFang SC",sans-serif;white-space:nowrap;cursor:pointer;transition:background .18s,color .18s,box-shadow .18s}
+.result-button[aria-pressed="true"]{background:#fff;color:#30353a;box-shadow:0 1px 4px rgba(20,25,30,.12)}
+.flow-actions{display:grid;grid-template-columns:1fr;gap:0}
+.battery-section{margin:11px 8px 0;padding-top:10px;border-top:1px solid rgba(30,35,40,.12)}
+.battery-title{display:block;margin:0 0 5px;font:600 10px/1.2 "Aeonik Soft Pro",Arial,"PingFang SC",sans-serif;color:#353a3e}
+.battery-actions .flow-card{display:grid;grid-template-columns:90px minmax(0,1fr);align-items:center;gap:5px;padding:5px 0;border:0}
+.battery-actions .flow-card+.flow-card{border-top:1px solid rgba(30,35,40,.06)}
+.battery-actions .flow-card:nth-child(even){border-left:0;padding-left:0}
+.battery-actions .flow-card:nth-child(n+3){border-top:1px solid rgba(30,35,40,.06)}
+.battery-actions .flow-card-head{min-width:0}
+.battery-actions .flow-trigger{padding:6px 8px}
+.battery-actions .flow-trigger-title{font-size:8px}
+.battery-actions .flow-trigger-arrow{min-width:34px;height:20px;font-size:8px}
+.battery-actions .low-battery-nodes{grid-column:1/-1;margin-top:2px}
+.flow-card{display:grid;grid-template-columns:116px minmax(0,1fr);align-items:center;gap:7px;padding:9px 3px}
+.flow-card+.flow-card{border-top:0}
+.flow-card:nth-child(even){border-left:0;padding-left:3px}
+.flow-card:nth-child(n+2){border-top:1px solid rgba(30,35,40,.075);padding-top:9px}
+.flow-card-head:has(.result-picker){align-items:flex-start;flex-direction:column;gap:5px}
+.flow-card-head:has(.result-picker)>div{display:flex;align-items:center;gap:5px}
+.flow-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;min-height:46px;width:100%;padding:10px 11px;border:1px solid #ecd8d6;border-radius:10px;background:#fdf8f7;color:#5c4546;text-align:left;cursor:pointer;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
+.flow-trigger:hover{transform:translateY(-1px);border-color:#d8aaa7;background:#f9eeec;box-shadow:0 3px 10px rgba(150,90,85,.10)}
+.flow-trigger:active{transform:scale(.99)}
+.flow-trigger:focus{outline:none}
+.flow-trigger:focus-visible{outline:2px solid rgba(84,96,106,.38);outline-offset:2px}
+.flow-trigger-copy{display:flex;min-width:0;flex-direction:column;gap:2px}
+.flow-trigger-title{font:600 9px/1.3 "Aeonik Soft Pro",Arial,"PingFang SC",sans-serif;color:#6d5555;white-space:normal}
+.flow-trigger-detail{display:none}
+.flow-trigger-arrow{flex:0 0 auto;min-width:38px;height:22px;padding:0 7px;border-radius:999px;background:#b47875;color:#fff;display:grid;place-items:center;font:600 9px/1 "Aeonik Soft Pro",Arial,sans-serif;white-space:nowrap}
+.flow-status{display:none;margin:8px 2px 0;font:400 8px/1.2 "Aeonik Soft Pro",Arial,"PingFang SC",sans-serif;color:#81868a}
+.flow-status.show{display:block}
+.wake-flow-nodes,.low-battery-nodes{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:7px}
+.wake-flow-nodes.show,.low-battery-nodes.show{display:grid}
+.low-battery-nodes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.service-flow-nodes{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:7px}
+.service-flow-nodes.show{display:grid}
+.wake-node{min-width:0;padding:6px 4px;border:1px solid rgba(52,61,69,.09);border-radius:8px;background:#fff;color:#737a80;font:400 8px/1.15 "Aeonik Soft Pro",Arial,"PingFang SC",sans-serif;cursor:pointer}
+.wake-node[aria-pressed="true"]{border-color:#d9a19e;background:#fbf3f2;color:#744b49}
+.wake-node span{display:block;margin-top:2px;color:#a0a4a8;font-size:7px}
+/* This flow spans the whole column so its time sequence stays in one reading order. */
+.flow-card.wake-flow-card{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px 3px 17px}
+.wake-flow-card .flow-card-title{font-size:13px}
+.wake-flow-card .flow-trigger{min-height:52px;padding:11px 14px}
+.wake-flow-card .flow-trigger-title{font-size:12px}
+.wake-flow-card #wakeFlowNodes{grid-template-columns:1fr;gap:0;margin:4px 0 0 7px;padding-left:18px;border-left:2px solid #e9d6d4}
+.wake-flow-card #wakeFlowNodes .wake-node{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:5px;width:100%;min-height:56px;margin:0 0 9px;padding:9px 12px;border:1px solid #e7e3e2;border-radius:10px;background:#fff;color:#3f4143;text-align:left;font-size:12px;font-weight:600;line-height:1.3}
+.wake-flow-card #wakeFlowNodes .wake-node:last-child{margin-bottom:0}
+.wake-flow-card #wakeFlowNodes .wake-node::before{content:attr(data-step);display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#f2e7e5;color:#8d6665;font-size:11px}
+.wake-flow-card #wakeFlowNodes .wake-node::after{content:"";position:absolute;left:-25px;top:24px;width:10px;height:10px;border:2px solid #d5aaa7;border-radius:50%;background:#fff}
+.wake-flow-card #wakeFlowNodes .wake-node[aria-pressed="true"]{border-color:#bd8581;background:#fbf3f2;color:#704747;box-shadow:0 2px 8px rgba(150,90,85,.10)}
+.wake-flow-card #wakeFlowNodes .wake-node[aria-pressed="true"]::after{background:#b47875}
+.wake-flow-card #wakeFlowNodes .wake-node span{grid-column:2;margin:0;color:#74777b;font-size:10px;font-weight:400}
+.wake-flow-card .wake-flow-note{margin:0 0 0 25px;color:#7b7373;font-size:10px;line-height:1.4}
+.wake-flow-card #wakeFlowNodes:not(.show)+.wake-flow-note{display:none}
+.flow-card.fault-flow-card{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px 3px 17px}
+.fault-flow-card .flow-card-title{font-size:13px}
+.fault-flow-card .flow-trigger{min-height:52px;padding:11px 14px}
+.fault-flow-card .flow-trigger-title{font-size:12px}
+.fault-flow-card #faultNodes{display:none;grid-template-columns:1fr;gap:12px;margin-top:3px}
+.fault-flow-card #faultNodes.show{display:grid}
+.fault-flow-card .fault-intro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fault-flow-card .fault-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fault-flow-card .fault-branch{display:flex;flex-direction:column;gap:7px;min-width:0;padding:12px;border:1px solid #e9e3e2;border-radius:12px;background:#fcfbfb}
+.fault-flow-card .fault-branch-title{margin:0 0 2px;color:#7d5553;font-size:11px;font-weight:600}
+.fault-flow-card #faultNodes .wake-node{min-height:56px;padding:9px 11px;border:1px solid #e5e2e1;border-radius:9px;background:#fff;color:#3f4143;text-align:left;font-size:11px;font-weight:600;line-height:1.3}
+.fault-flow-card #faultNodes .wake-node[aria-pressed="true"]{border-color:#bd8581;background:#fbf3f2;color:#704747}
+.fault-flow-card #faultNodes .wake-node span{margin-top:4px;color:#74777b;font-size:10px;font-weight:400}
+.fault-flow-card #faultNodes .fault-intro .wake-node{background:#f7f7f7}
+.fault-flow-card .fault-flow-note{margin:0;color:#7b7373;font-size:10px;line-height:1.4}
+@media(max-width:540px){.fault-flow-card .fault-branches{grid-template-columns:1fr}}
+/* Shared time axis for every process that exposes clickable stages. */
+.flow-card.timeline-card,.battery-actions .flow-card.timeline-card{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px 3px 17px}
+.timeline-card .flow-card-title{font-size:13px}
+.timeline-card .flow-trigger{min-height:52px;padding:11px 14px}
+.timeline-card .flow-trigger-title{font-size:12px}
+.timeline-card .flow-card-head:has(.result-picker){flex-direction:row;align-items:center}
+.timeline-card .result-picker{flex:0 0 auto}
+.timeline-card .timeline-nodes{display:none;grid-template-columns:1fr;gap:11px;margin-top:3px}
+.timeline-card .timeline-nodes.show{display:grid}
+.timeline-sequence{display:flex;flex-direction:column;gap:8px;margin-left:8px;padding-left:18px;border-left:2px solid #e9d6d4}
+.timeline-sequence .wake-node{position:relative;display:block;width:100%;min-height:52px;padding:9px 12px;border:1px solid #e7e3e2;border-radius:10px;background:#fff;color:#3f4143;text-align:left;font-size:11px;font-weight:600;line-height:1.35}
+.timeline-sequence .wake-node::before{content:"";position:absolute;left:-25px;top:19px;width:10px;height:10px;border:2px solid #d5aaa7;border-radius:50%;background:#fff}
+.timeline-sequence .wake-node[aria-pressed="true"]{border-color:#bd8581;background:#fbf3f2;color:#704747;box-shadow:0 2px 8px rgba(150,90,85,.10)}
+.timeline-sequence .wake-node[aria-pressed="true"]::before{background:#b47875}
+.timeline-sequence .wake-node span{margin-top:4px;color:#74777b;font-size:10px;font-weight:400}
+.timeline-branch-label{margin:0 0 1px;color:#7d5553;font-size:11px;font-weight:600}
+.timeline-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.timeline-branch{display:flex;flex-direction:column;gap:8px;min-width:0;padding:12px;border:1px solid #e9e3e2;border-radius:12px;background:#fcfbfb}
+.timeline-branch .timeline-sequence{margin-left:7px;padding-left:15px}
+.timeline-branch .timeline-sequence .wake-node{font-size:10px}
+.timeline-branch .timeline-sequence .wake-node::before{left:-22px}
+.timeline-note{margin:0;color:#7b7373;font-size:10px;line-height:1.4}
+.fault-flow-card .fault-intro{display:flex;flex-direction:column;gap:8px;margin-left:8px;padding-left:18px;border-left:2px solid #e9d6d4}
+.fault-flow-card .fault-intro .wake-node{position:relative}
+.fault-flow-card .fault-intro .wake-node::before{content:"";position:absolute;left:-25px;top:19px;width:10px;height:10px;border:2px solid #d5aaa7;border-radius:50%;background:#fff}
+.fault-flow-card .fault-intro .wake-node[aria-pressed="true"]::before{background:#b47875}
+.fault-flow-card .fault-branches{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fault-flow-card .fault-branch{padding-left:23px;border-left:2px solid #e9d6d4}
+.fault-flow-card .fault-branch .wake-node{position:relative}
+.fault-flow-card .fault-branch .wake-node::before{content:"";position:absolute;left:-22px;top:19px;width:9px;height:9px;border:2px solid #d5aaa7;border-radius:50%;background:#fff}
+.fault-flow-card .fault-branch .wake-node[aria-pressed="true"]::before{background:#b47875}
+.fault-flow-card .fault-branch:has(.wake-node[aria-pressed="true"]){border-color:#d9a19e}
+@media(max-width:540px){.timeline-branches,.fault-flow-card .fault-branches{grid-template-columns:1fr}}
+@media(max-width:900px){.demo{width:min(94vw,calc(88vh * 664 / 486));grid-template-columns:minmax(0,1fr);grid-template-areas:"device" "flows" "guide";gap:clamp(10px,1.6vh,16px)}.device{width:min(100%,calc(54vh * 664 / 486));max-height:54vh}}
+@media(max-width:700px){.demo{width:94vw;max-height:98vh;gap:8px}.device{max-height:41vh;aspect-ratio:664/486;width:auto;max-width:100%;align-self:center}.guide{width:100%;padding:6px 9px 5px}.guide-head{margin-bottom:3px}.guide-items{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:5px}.guide-item{min-height:47px;padding:2px}.guide-item:nth-child(4){border-left:0}.guide-item:nth-child(n+4){border-top:1px solid rgba(30,35,40,.06);padding-top:6px}.guide-icon{width:24px;height:24px;border-radius:8px}.guide-glyph{width:13px;height:13px}.guide-plus-glyph{width:13px;height:13px}.guide-plus-glyph img:first-child{top:5.9px;width:13px;height:1.3px}.guide-plus-glyph img:last-child{left:5.9px;width:1.3px;height:13px}.guide-minus-glyph{width:13px;height:1.3px}.guide-mode-source{width:15px}.guide-label{font-size:9px}.guide-detail{font-size:7px}.guide-power{margin-top:5px;padding-top:5px;font-size:8px;gap:4px;flex-wrap:wrap}.system-flows{padding:9px 10px;border-radius:14px}.flow-actions{grid-template-columns:1fr;gap:0}.flow-card{padding:7px 8px}.flow-card:nth-child(even){border-left:0;padding-left:8px}.flow-card:nth-child(n+2){border-top:1px solid rgba(30,35,40,.075);padding-top:7px}.flow-card-head:has(.result-picker){align-items:flex-start;flex-direction:row;gap:8px}.flow-card-title{font-size:9px}.flow-card-label{font-size:7px}.flow-card .result-button{padding:4px 6px;font-size:7px}.flow-trigger{padding:6px 7px;gap:6px}.flow-trigger-title{font-size:9px}.flow-trigger-detail{font-size:7px}.system-flows-head{margin-bottom:7px}}
+
+/* Timelines stay visible. Preview only plays the matching device sequence. */
+.flow-actions .flow-card,.battery-actions .flow-card{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:18px 3px 20px;border-top:1px solid rgba(30,35,40,.09)}
+.flow-actions .flow-card:first-child,.battery-actions .flow-card:first-child{border-top:0}
+.flow-actions .flow-card-head,.battery-actions .flow-card-head{min-height:34px;justify-content:flex-start;padding-right:76px}
+.flow-actions .flow-card-head:has(.result-picker),.battery-actions .flow-card-head:has(.result-picker){flex-direction:row;align-items:center;flex-wrap:wrap}
+.flow-actions .flow-card-title,.battery-actions .flow-card-title{font-size:13px;line-height:1.3}
+.flow-actions .flow-trigger,.battery-actions .flow-trigger{position:absolute;top:15px;right:3px;display:block;width:auto;min-width:0;min-height:0;padding:0;border:0;border-radius:999px;background:transparent;box-shadow:none}
+.flow-actions .flow-trigger:hover,.battery-actions .flow-trigger:hover{transform:none;background:transparent;box-shadow:none}
+.flow-actions .flow-trigger-copy,.battery-actions .flow-trigger-copy{display:none}
+.flow-actions .flow-trigger-arrow,.battery-actions .flow-trigger-arrow{min-width:54px;height:30px;padding:0 12px;font-size:11px}
+.flow-actions .wake-flow-card #wakeFlowNodes,.flow-actions .fault-flow-card #faultNodes,.flow-actions .timeline-card .timeline-nodes,.battery-actions .timeline-card .timeline-nodes{display:grid;margin-top:0}
+.flow-actions .wake-flow-card #wakeFlowNodes:not(.show)+.wake-flow-note,.flow-actions .wake-flow-card #wakeFlowNodes.show+.wake-flow-note{display:block}
+.timeline-sequence .timeline-step{position:relative;display:block;width:100%;min-height:52px;padding:9px 12px;border:1px solid #e7e3e2;border-radius:10px;background:#fff;color:#3f4143;text-align:left;font-size:11px;font-weight:600;line-height:1.35}
+.timeline-sequence .timeline-step::before{content:"";position:absolute;left:-25px;top:19px;width:10px;height:10px;border:2px solid #d5aaa7;border-radius:50%;background:#fff}
+.timeline-sequence .timeline-step span{display:block;margin-top:4px;color:#74777b;font-size:10px;font-weight:400}
+.timeline-branch .timeline-step{font-size:10px}
+.timeline-branch .timeline-step::before{left:-22px}
+@media(max-width:540px){.flow-actions .flow-card,.battery-actions .flow-card{padding:17px 2px 18px}.flow-actions .flow-card-head,.battery-actions .flow-card-head{padding-right:63px}.flow-actions .flow-trigger,.battery-actions .flow-trigger{right:2px;top:13px}.flow-actions .flow-trigger-arrow,.battery-actions .flow-trigger-arrow{min-width:48px;height:28px;font-size:10px}}
+
+/* Compact system cards; only waits longer than one minute use a horizontal bar. */
+.flow-actions .flow-card,.battery-actions .flow-card{display:grid;grid-template-columns:116px minmax(0,1fr);align-items:center;gap:7px;padding:9px 3px}
+.battery-actions .flow-card{grid-template-columns:90px minmax(0,1fr)}
+.flow-actions .flow-card-head,.battery-actions .flow-card-head{min-height:0;padding-right:0}
+.flow-actions .flow-card-head:has(.result-picker),.battery-actions .flow-card-head:has(.result-picker){align-items:flex-start;flex-direction:column;gap:5px}
+.flow-actions .flow-card-title,.battery-actions .flow-card-title{font-size:10px}
+.flow-actions .flow-trigger,.battery-actions .flow-trigger{position:static;display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:10px 11px;border:1px solid #ecd8d6;border-radius:10px;background:#fdf8f7;box-shadow:none}
+.flow-actions .flow-trigger:hover,.battery-actions .flow-trigger:hover{transform:translateY(-1px);border-color:#d8aaa7;background:#f9eeec}
+.flow-actions .flow-trigger-copy,.battery-actions .flow-trigger-copy{display:flex}
+.flow-actions .flow-trigger-title,.battery-actions .flow-trigger-title{font-size:9px}
+.flow-actions .flow-trigger-arrow,.battery-actions .flow-trigger-arrow{min-width:38px;height:22px;padding:0 7px;font-size:9px}
+.flow-actions .timeline-nodes,.flow-actions .wake-flow-nodes,.battery-actions .timeline-nodes,.battery-actions .low-battery-nodes,.flow-actions .wake-flow-card .wake-flow-note{display:none!important}
+.wait-progress{grid-column:2;display:block;margin:0 2px 3px}
+.wait-progress:not(.show){display:none}
+.wait-progress.show{animation:wait-reveal .24s ease-out both}
+@keyframes wait-reveal{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+.wait-segment{display:grid;grid-template-columns:minmax(120px,auto) minmax(30px,1fr) 40px;align-items:center;gap:9px;color:#706b6b;font-size:9px;line-height:1.2}
+.wait-segment small{font:600 9px/1 "Aeonik Soft Pro",Arial,sans-serif;text-align:right;color:#8b7776;font-variant-numeric:tabular-nums}
+.wait-track{height:5px;overflow:hidden;border-radius:999px;background:#eee8e7}
+.wait-track i{display:block;width:0;height:100%;border-radius:inherit;background:#b47875;transition:width 1s linear}
+@media(max-width:700px){.flow-actions .flow-card,.battery-actions .flow-card{grid-template-columns:110px minmax(0,1fr);padding:9px 3px}.battery-actions .flow-card{grid-template-columns:90px minmax(0,1fr)}.wait-segment{grid-template-columns:1fr 42px;gap:5px}.wait-segment span{grid-column:1/-1}}
+
+/* Clickable horizontal milestones beneath the two long-wait cards. */
+.key-timeline{position:relative;display:flex;align-items:stretch;gap:5px;padding-top:17px}
+.key-timeline::before{content:"";position:absolute;left:8%;right:8%;top:7px;height:2px;background:#e3d3d1}
+.wait-progress .key-milestone{position:relative;z-index:1;display:grid;place-items:center;flex:1;min-width:0;min-height:34px;padding:6px 3px;border:1px solid #e6dedc;border-radius:8px;background:#fff;color:#6b6666;text-align:center;font:600 9px/1.2 "Aeonik Soft Pro",Arial,"PingFang SC",sans-serif;white-space:normal;cursor:pointer}
+.wait-progress .key-timeline .key-milestone::before{content:"";position:absolute;top:-15px;left:calc(50% - 5px);width:10px;height:10px;border:2px solid #caa3a0;border-radius:50%;background:#fff}
+.wait-progress .key-milestone[aria-pressed="true"]{border-color:#b47875;background:#fbf1f0;color:#744b49;box-shadow:0 1px 5px rgba(150,90,85,.1)}
+.wait-progress .key-timeline .key-milestone[aria-pressed="true"]::before{background:#b47875}
+.wait-progress .key-milestone:focus-visible{outline:2px solid #b47875;outline-offset:2px}
+.wait-progress .wait-segment{margin-top:10px}
+.wait-progress .fault-origin{display:inline-grid;min-height:30px;min-width:116px;margin-bottom:5px;padding:5px 9px}
+.key-timeline-lane{display:grid;grid-template-columns:37px minmax(0,1fr);align-items:center;gap:5px;margin-top:5px}
+.lane-label{color:#8c7775;font-size:9px;font-weight:600}
+.key-timeline-lane .key-timeline{padding-top:14px}
+.key-timeline-lane .key-timeline::before{top:6px}
+@media(max-width:700px){.wait-progress .key-milestone{font-size:8px;min-height:38px}.key-timeline{gap:3px}.key-timeline-lane{grid-template-columns:30px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main class="demo" aria-label="Momcozy W2 可交互设备演示">
+<section class="device" aria-label="W2 设备交互区">
+  <img class="product" src="references/w2-product-hq.webp" alt="Momcozy W2 产品正面" fetchpriority="high" decoding="async">
+  <svg class="nightlight-glow" viewBox="0 0 2100 1538" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <clipPath id="night-dome-clip"><path d="M177 690 C191 598 212 524 259 450 C377 251 584 122 820 92 C969 71 1133 68 1285 96 C1535 141 1749 287 1852 480 C1891 552 1912 628 1923 691 C1718 562 1470 499 1224 486 C1192 418 1194 343 1137 284 C1087 233 997 231 943 280 C882 337 863 414 847 486 C587 503 352 562 177 690 Z"/></clipPath>
+      <radialGradient id="night-inner" cx="50%" cy="54%" rx="61%" ry="69%"><stop offset="0" stop-color="#fffdf2" stop-opacity=".94"/><stop offset=".42" stop-color="#fff9e8" stop-opacity=".78"/><stop offset=".76" stop-color="#fff2db" stop-opacity=".38"/><stop offset="1" stop-color="#fff2dd" stop-opacity="0"/></radialGradient>
+      <radialGradient id="night-core" cx="50%" cy="70%" rx="46%" ry="37%"><stop offset="0" stop-color="#fffef1" stop-opacity=".78"/><stop offset=".56" stop-color="#fff9e8" stop-opacity=".43"/><stop offset="1" stop-color="#fff6e6" stop-opacity="0"/></radialGradient>
+      <linearGradient id="night-rim" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fffef7" stop-opacity="0"/><stop offset=".72" stop-color="#fffbed" stop-opacity=".35"/><stop offset="1" stop-color="#fff9e5" stop-opacity=".72"/></linearGradient>
+      <filter id="night-soft"><feGaussianBlur stdDeviation="22"/></filter>
+      <filter id="night-edge"><feGaussianBlur stdDeviation="6"/></filter>
+    </defs>
+    <g clip-path="url(#night-dome-clip)">
+      <path d="M160 714 C165 390 411 126 829 93 C1239 48 1675 129 1880 435 C1924 502 1951 602 1950 712 C1715 548 1485 501 1215 481 C1189 423 1193 341 1131 283 C1080 238 988 238 943 280 C875 341 862 414 838 483 C561 500 330 575 160 714 Z" fill="url(#night-inner)" filter="url(#night-soft)"/>
+      <path d="M160 714 C165 390 411 126 829 93 C1239 48 1675 129 1880 435 C1924 502 1951 602 1950 712 C1715 548 1485 501 1215 481 C1189 423 1193 341 1131 283 C1080 238 988 238 943 280 C875 341 862 414 838 483 C561 500 330 575 160 714 Z" fill="url(#night-core)" filter="url(#night-soft)"/>
+      <path d="M192 612 C393 505 593 486 837 482 M1223 483 C1491 497 1724 535 1914 630" fill="none" stroke="url(#night-rim)" stroke-width="30" stroke-linecap="round" filter="url(#night-edge)"/>
+      <path d="M321 375 C477 188 725 111 950 103 M1154 102 C1402 126 1619 234 1760 418" fill="none" stroke="#fffef8" stroke-opacity=".36" stroke-width="10" stroke-linecap="round" filter="url(#night-edge)"/>
+    </g>
+  </svg>
+  <img class="screen" id="screen" src="assets/ui/standby-expression.png" alt="W2 屏幕">
+  <img class="motion" id="motion" alt="W2 屏幕动效">
+  <video class="ripple-video" id="rippleVideo" muted loop playsinline preload="auto" aria-hidden="true"></video>
+  <canvas class="overlay" id="overlay" width="300" height="210" aria-hidden="true"></canvas>
+  <button class="key heat" data-key="heat" aria-label="加热" title="加热"></button>
+  <button class="key red" data-key="red" aria-label="红光" title="红光"></button>
+  <button class="key power" data-key="power" aria-label="开关" title="开关"></button>
+  <button class="key mode" data-key="mode" aria-label="模式切换与夜灯" title="模式切换 / 夜灯"></button>
+  <button class="key plus" data-key="plus" aria-label="加" title="加"></button>
+  <button class="key minus" data-key="minus" aria-label="减" title="减"></button>
+</section>
+<aside class="guide" aria-label="实体按键指引">
+  <div class="guide-head"><span class="guide-title">按键指引</span><span class="guide-kicker">CONTROL GUIDE</span></div>
+  <div class="guide-items">
+    <div class="guide-item"><span class="guide-icon"><img class="guide-glyph" src="assets/icons/w2-physical/heating.svg" alt=""></span><span class="guide-label">加热</span><span class="guide-detail">温度调节</span></div>
+    <div class="guide-item"><span class="guide-icon"><img class="guide-glyph" src="assets/icons/w2-physical/infrared.svg" alt=""></span><span class="guide-label">红光</span><span class="guide-detail">红光护理</span></div>
+    <div class="guide-item"><span class="guide-icon"><img class="guide-glyph" src="assets/icons/w2-physical/power.svg" alt=""></span><span class="guide-label">电源</span><span class="guide-detail">运行控制</span></div>
+    <div class="guide-item"><span class="guide-icon"><img class="guide-mode-source" src="assets/icons/w2-physical/mode-guide-figma.png" alt=""></span><span class="guide-label">模式 / 夜灯</span><span class="guide-detail">短按切模式 · 长按 2 秒开关夜灯</span></div>
+    <div class="guide-item"><span class="guide-icon"><span class="guide-plus-glyph" aria-hidden="true"><img src="assets/icons/w2-physical/plus-h.svg" alt=""><img src="assets/icons/w2-physical/plus-v.svg" alt=""></span></span><span class="guide-label">加</span><span class="guide-detail">提高当前数值</span></div>
+    <div class="guide-item"><span class="guide-icon"><img class="guide-minus-glyph" src="assets/icons/w2-physical/minus.svg" alt=""></span><span class="guide-label">减</span><span class="guide-detail">降低当前数值</span></div>
+  </div>
+  <div class="guide-power"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9"/><path d="M7.2 5.7a8 8 0 1 0 9.6 0"/></svg><span><strong>长按电源 2 秒开机</strong></span><span>·</span><span>任意页面长按 2 秒关机，OTA 升级中除外</span></div>
+</aside>
+<section class="system-flows" aria-label="系统流程预览">
+  <div class="system-flows-head">
+    <div class="system-flows-heading"><span class="system-flows-title">Momcozy-W2-交互流程展示</span><span class="system-flows-subtitle">非最终 UI/UX</span></div>
+  </div>
+  <div class="flow-actions">
+    <div class="flow-card timeline-card">
+      <div class="flow-card-head"><span class="flow-card-title">首次绑定开机</span><div><span class="flow-card-label">模拟绑定结果</span><span class="result-picker" role="group" aria-label="首次绑定的蓝牙连接结果"><button class="result-button" data-result="success" aria-pressed="true">成功</button><button class="result-button" data-result="failure" aria-pressed="false">失败</button></span></div></div>
+      <button class="flow-trigger" data-flow="first" aria-label="预览首次绑定开机流程">
+        <span class="flow-trigger-copy"><span class="flow-trigger-title">开机动画 · 蓝牙配对 · 进入待机</span></span><span class="flow-trigger-arrow" aria-hidden="true">预览</span>
+      </button>
+    </div>
+    <div class="flow-card timeline-card">
+      <div class="flow-card-head"><span class="flow-card-title">日常开机</span></div>
+      <button class="flow-trigger" data-flow="daily" aria-label="预览日常开机流程">
+        <span class="flow-trigger-copy"><span class="flow-trigger-title">蓝牙闪烁 30 秒 · Lv3 常亮</span></span><span class="flow-trigger-arrow" aria-hidden="true">预览</span>
+      </button>
+    </div>
+    <div class="flow-card wake-flow-card">
+      <div class="flow-card-head"><span class="flow-card-title">唤醒与静默关机</span></div>
+      <button class="flow-trigger" id="wakeFlowTrigger" aria-label="进入唤醒与静默关机流程">
+        <span class="flow-trigger-copy"><span class="flow-trigger-title">唤醒后 1 分钟熄屏 · 再静默 14 分钟关机</span></span><span class="flow-trigger-arrow" aria-hidden="true">预览</span>
+      </button>
+      <div class="wait-progress" id="wakeWaitProgress" aria-label="唤醒与静默关机等待进度">
+        <div class="key-timeline" aria-label="唤醒与关机关键节点">
+          <button class="wake-node key-milestone" data-wake-stage="sleep" aria-pressed="false">待唤醒</button>
+          <button class="wake-node key-milestone" data-wake-stage="awake" aria-pressed="false">按键唤醒</button>
+          <button class="wake-node key-milestone" data-wake-stage="sleepAgain" aria-pressed="false">1 分钟熄屏</button>
+          <button class="wake-node key-milestone" data-wake-stage="shutdown" aria-pressed="false">14 分钟关机</button>
+          <button class="wake-node key-milestone" data-wake-stage="logo" aria-pressed="false">关机动画</button>
+        </div>
+        <div class="wait-segment"><span>熄屏后静默</span><div class="wait-track"><i id="wakeShutdownFill"></i></div><small id="wakeShutdownTime">14:00</small></div>
+      </div>
+      <div class="wake-flow-nodes" id="wakeFlowNodes" aria-label="唤醒流程阶段">
+        <button class="wake-node" data-step="01" data-wake-stage="sleep" aria-pressed="false">待唤醒<span>熄屏，仅显示电池图标；按任意实体键唤醒</span></button>
+        <button class="wake-node" data-step="02" data-wake-stage="awake" aria-pressed="false">屏幕唤醒<span>显示待机界面，等待操作</span></button>
+        <button class="wake-node" data-step="03" data-wake-stage="sleepAgain" aria-pressed="false">1 分钟无操作 · 熄屏<span>回到仅显示电池图标的待唤醒状态</span></button>
+        <button class="wake-node" data-step="04" data-wake-stage="shutdown" aria-pressed="false">继续静默 14 分钟 · 关机<span>开始播放关机进度环</span></button>
+        <button class="wake-node" data-step="05" data-wake-stage="logo" aria-pressed="false">关机动画<span>显示 Momcozy Logo 后熄屏</span></button>
+      </div>
+      <p class="wake-flow-note">点击任一节点，可在设备屏幕上查看对应状态。</p>
+    </div>
+    <div class="flow-card timeline-card">
+      <div class="flow-card-head"><span class="flow-card-title">OTA 升级</span><div><span class="flow-card-label">模拟结果</span><span class="result-picker" role="group" aria-label="OTA升级结果"><button class="result-button" data-service-result="success" data-service="ota" aria-pressed="true">成功</button><button class="result-button" data-service-result="failure" data-service="ota" aria-pressed="false">失败</button></span></div></div>
+      <button class="flow-trigger" id="otaTrigger" aria-label="预览OTA升级流程"><span class="flow-trigger-copy"><span class="flow-trigger-title">进度加载至 100% · 成功重启 / 失败返回</span></span><span class="flow-trigger-arrow" aria-hidden="true">预览</span></button>
+      <div class="service-flow-nodes timeline-nodes" id="otaNodes" aria-label="OTA升级流程阶段">
+        <div class="timeline-sequence">
+          <button class="wake-node" data-service="ota" data-stage="standby" aria-pressed="false">01 · 待机准备<span>设备进入升级流程</span></button>
+          <button class="wake-node" data-service="ota" data-stage="updating" aria-pressed="false">02 · 加载升级进度<span>0–100%</span></button>
+        </div>
+        <div class="timeline-branches">
+          <div class="timeline-branch"><p class="timeline-branch-label">成功路径</p><div class="timeline-sequence">
+            <button class="wake-node" data-service="ota" data-stage="success" aria-pressed="false">03 · 升级完成<span>进度达到 100%</span></button>
+            <button class="wake-node" data-service="ota" data-stage="shutdown" aria-pressed="false">04 · 自动重启<span>关机进度环</span></button>
+            <button class="wake-node" data-service="ota" data-stage="logo" aria-pressed="false">05 · 开机 Logo<span>Momcozy</span></button>
+          </div></div>
+          <div class="timeline-branch"><p class="timeline-branch-label">失败路径</p><div class="timeline-sequence">
+            <button class="wake-node" data-service="ota" data-stage="failure" aria-pressed="false">03 · 升级中断<span>进度停在当前值</span></button>
+          </div></div>
+        </div>
+        <div class="timeline-sequence"><button class="wake-node" data-service="ota" data-stage="returned" aria-pressed="false">返回待机<span>成功重启或失败退出后回到待机</span></button></div>
+        <p class="timeline-note">选择成功或失败后点击预览；也可点击节点查看对应屏幕。</p>
+      </div>
+    </div>
+    <div class="flow-card timeline-card">
+      <div class="flow-card-head"><span class="flow-card-title">恢复出厂设置</span><div><span class="flow-card-label">模拟结果</span><span class="result-picker" role="group" aria-label="恢复出厂设置结果"><button class="result-button" data-service-result="success" data-service="factory" aria-pressed="true">成功</button><button class="result-button" data-service-result="failure" data-service="factory" aria-pressed="false">失败</button></span></div></div>
+      <button class="flow-trigger" id="factoryTrigger" aria-label="预览恢复出厂设置流程"><span class="flow-trigger-copy"><span class="flow-trigger-title">非吸乳时长按 5 秒 · 恢复并重启</span></span><span class="flow-trigger-arrow" aria-hidden="true">预览</span></button>
+      <div class="service-flow-nodes timeline-nodes" id="factoryNodes" aria-label="恢复出厂设置流程阶段">
+        <div class="timeline-sequence">
+          <button class="wake-node" data-service="factory" data-stage="standby" aria-pressed="false">01 · 待机<span>非吸乳状态，长按 5 秒</span></button>
+          <button class="wake-node" data-service="factory" data-stage="shutdown" aria-pressed="false">02 · 执行恢复<span>播放关机进度环</span></button>
+        </div>
+        <div class="timeline-branches">
+          <div class="timeline-branch"><p class="timeline-branch-label">成功路径</p><div class="timeline-sequence"><button class="wake-node" data-service="factory" data-stage="logo" aria-pressed="false">03 · 重新开机<span>显示 Momcozy Logo</span></button></div></div>
+          <div class="timeline-branch"><p class="timeline-branch-label">失败路径</p><div class="timeline-sequence"><button class="wake-node" data-service="factory" data-stage="failure" aria-pressed="false">03 · 恢复失败<span>返回原待机状态</span></button></div></div>
+        </div>
+        <div class="timeline-sequence"><button class="wake-node" data-service="factory" data-stage="returned" aria-pressed="false">返回待机<span>显示 Lv3 · 00:00</span></button></div>
+        <p class="timeline-note">选择成功或失败后点击预览；也可点击节点查看对应屏幕。</p>
+      </div>
+    </div>
+    <div class="flow-card fault-flow-card">
+      <div class="flow-card-head"><span class="flow-card-title">故障状态 · U32</span></div>
+      <button class="flow-trigger" id="faultTrigger" aria-label="预览故障状态流程"><span class="flow-trigger-copy"><span class="flow-trigger-title">U32 暂停 · 解除后继续 / 15 分钟关机</span></span><span class="flow-trigger-arrow" aria-hidden="true">预览</span></button>
+      <div class="wait-progress" id="faultWaitProgress" aria-label="U32 故障关键节点">
+        <button class="wake-node key-milestone fault-origin" data-fault-stage="fault" aria-pressed="false">U32 · 吸乳暂停</button>
+        <div class="key-timeline-lane"><span class="lane-label">解除</span><div class="key-timeline">
+          <button class="wake-node key-milestone" data-fault-stage="paused" aria-pressed="false">故障解除</button>
+          <button class="wake-node key-milestone" data-fault-stage="resumed" aria-pressed="false">电源继续</button>
+        </div></div>
+        <div class="key-timeline-lane"><span class="lane-label">未解除</span><div class="key-timeline">
+          <button class="wake-node key-milestone" data-fault-stage="shutdown" aria-pressed="false">15 分钟关机</button>
+          <button class="wake-node key-milestone" data-fault-stage="logo" aria-pressed="false">重新开机</button>
+          <button class="wake-node key-milestone" data-fault-stage="faultAgain" aria-pressed="false">U32 再现</button>
+        </div></div>
+        <div class="wait-segment"><span>未解除等待</span><div class="wait-track"><i id="faultWaitFill"></i></div><small id="faultWaitTime">15:00</small></div>
+      </div>
+      <div class="wake-flow-nodes" id="faultNodes" aria-label="故障流程关键节点">
+        <div class="fault-intro">
+          <button class="wake-node" data-fault-stage="running" aria-pressed="false">01 · 吸乳运行<span>运行中触发 U32 故障</span></button>
+          <button class="wake-node" data-fault-stage="fault" aria-pressed="false">02 · 故障暂停<span>停止吸乳，显示 U32</span></button>
+        </div>
+        <div class="fault-branches">
+          <div class="fault-branch"><p class="fault-branch-title">路径 A · 故障已解除</p>
+            <button class="wake-node" data-fault-stage="paused" aria-pressed="false">03 · 返回暂停待机<span>保留暂停时的吸乳时间</span></button>
+            <button class="wake-node" data-fault-stage="resumed" aria-pressed="false">04 · 按电源继续<span>恢复吸乳运行</span></button>
+          </div>
+          <div class="fault-branch"><p class="fault-branch-title">路径 B · 故障未解除</p>
+            <button class="wake-node" data-fault-stage="shutdown" aria-pressed="false">03 · 持续 15 分钟<span>播放关机进度环并熄屏</span></button>
+            <button class="wake-node" data-fault-stage="logo" aria-pressed="false">04 · 重新开机<span>显示 Momcozy Logo</span></button>
+            <button class="wake-node" data-fault-stage="faultAgain" aria-pressed="false">05 · 故障仍存在<span>U32 再次出现</span></button>
+          </div>
+        </div>
+        <p class="fault-flow-note">点击任一节点，可在设备屏幕上查看对应状态。</p>
+      </div>
+    </div>
+  </div>
+  <div class="battery-section" aria-label="电量状态">
+    <span class="battery-title">电量状态</span>
+    <div class="battery-actions">
+      <div class="flow-card timeline-card"><div class="flow-card-head"><span class="flow-card-title">低电提醒</span></div><button class="flow-trigger" id="batteryReminderTrigger" aria-label="预览低电提醒并返回"><span class="flow-trigger-copy"><span class="flow-trigger-title">低电待机 · 居中提醒 3 秒 · 返回低电待机</span></span><span class="flow-trigger-arrow" aria-hidden="true">预览</span></button><div class="low-battery-nodes timeline-nodes" id="reminderNodes" aria-label="低电提醒阶段"><div class="timeline-sequence"><button class="wake-node" data-battery="reminder" data-battery-stage="standby" aria-pressed="false">01 · 低电待机<span>电池图标显示低电状态</span></button><button class="wake-node" data-battery="reminder" data-battery-stage="warning" aria-pressed="false">02 · 居中提醒<span>低电图标持续 3 秒</span></button><button class="wake-node" data-battery="reminder" data-battery-stage="returned" aria-pressed="false">03 · 返回待机<span>低电图标保持显示</span></button></div></div></div>
+      <div class="flow-card timeline-card"><div class="flow-card-head"><span class="flow-card-title">接入充电</span></div><button class="flow-trigger" id="batteryChargingTrigger" aria-label="预览接入充电至充满"><span class="flow-trigger-copy"><span class="flow-trigger-title">充电 50% · 充满 100% 后保持显示</span></span><span class="flow-trigger-arrow" aria-hidden="true">预览</span></button><div class="low-battery-nodes timeline-nodes" id="chargingNodes" aria-label="充电阶段"><div class="timeline-sequence"><button class="wake-node" data-battery="charging" data-battery-stage="protection" aria-pressed="false">01 · 低电保护<span>图标闪烁 3 秒</span></button><button class="wake-node" data-battery="charging" data-battery-stage="charging" aria-pressed="false">02 · 插入电源<span>充电中 50%</span></button><button class="wake-node" data-battery="charging" data-battery-stage="full" aria-pressed="false">03 · 已充满<span>100% 页面保持显示</span></button><button class="wake-node" data-battery="charging" data-battery-stage="shutdown" aria-pressed="false">可选 · 按电源键<span>手动进入关机动画</span></button><button class="wake-node" data-battery="charging" data-battery-stage="off" aria-pressed="false">手动关机<span>屏幕熄灭</span></button></div></div></div>
+      <div class="flow-card timeline-card"><div class="flow-card-head"><span class="flow-card-title">极低电保护</span></div><button class="flow-trigger" id="lowBatteryTrigger" aria-label="预览极低电保护关机流程"><span class="flow-trigger-copy"><span class="flow-trigger-title">低于 5% · 停止工作并关机</span></span><span class="flow-trigger-arrow" aria-hidden="true">预览</span></button><div class="low-battery-nodes timeline-nodes" id="lowBatteryNodes" aria-label="极低电保护流程阶段"><div class="timeline-sequence"><button class="wake-node" data-low-stage="running" aria-pressed="false">01 · 当前页面<span>电量低于 5%</span></button><button class="wake-node" data-low-stage="alert" aria-pressed="false">02 · 极低电保护<span>图标闪烁 3 秒</span></button><button class="wake-node" data-low-stage="shutdown" aria-pressed="false">03 · 停止工作并关机<span>Power off 进度环</span></button><button class="wake-node" data-low-stage="logo" aria-pressed="false">04 · 保存数据<span>显示 Momcozy Logo</span></button><button class="wake-node" data-low-stage="off" aria-pressed="false">05 · 关机<span>屏幕熄灭</span></button></div></div></div>
+    </div>
+  </div>
+  <div class="flow-status" id="flowStatus" aria-live="polite"></div>
+</section>
+</main>
+<script>
+(() => {
+  const asset=(path)=>path;
+  document.querySelector('.product').src=asset('references/w2-product-hq.webp');
+  const screen=document.querySelector('#screen');
+  const motion=document.querySelector('#motion');
+  const rippleVideo=document.querySelector('#rippleVideo');
+  const overlay=document.querySelector('#overlay');
+  const ctx=overlay.getContext('2d');
+  ctx.scale(3,3);
+  const pairingBluetooth=new Image();
+  const standbyBluetooth=new Image();
+  screen.addEventListener('load',()=>{screen.classList.remove('hidden');overlay.classList.remove('hidden');drawOverlay()});
+  screen.addEventListener('error',()=>{screen.classList.remove('hidden');overlay.classList.remove('hidden');drawOverlay()});
+  const buttons=[...document.querySelectorAll('.key')];
+  const s={power:false,running:false,paused:false,mode:0,level:3,heat:0,heatPaused:false,heatingElapsed:0,heatTemp:36,red:0,redMinutes:5,redElapsed:0,runElapsed:0,night:false,batteryLow:false,bluetoothStatus:'connected',bluetoothVisible:true,flowType:'',flowOutcome:'success',wakeFlow:false,powerOffSequence:false,lowBatteryFlow:false,lowBatteryStage:'',batteryFlow:'',batteryStage:'',batteryBlinkVisible:true,wakeStage:'',maintenanceFlow:'',maintenanceStage:'',otaProgress:0,faultFlow:false,faultStage:'',shutdownProgress:0,page:'off'};
+  const maintenanceOutcomes={ota:'success',factory:'success'};
+  pairingBluetooth.onload=()=>{if(s.page==='pairing')drawOverlay()};pairingBluetooth.src=asset('assets/icons/w2-physical/bluetooth-display.svg');
+  standbyBluetooth.onload=()=>{if(s.page==='idle'&&s.bluetoothStatus==='connecting'&&s.bluetoothVisible)drawOverlay()};standbyBluetooth.src=asset('assets/icons/w2-physical/bluetooth-standby.svg');
+  const modes=['stimulation','mixed','expression'];
+  const doubleClickMs=360;
+  const longPressMs={power:2000,mode:2000,plus:5000,minus:5000};
+  const lastTap=new Map();
+  let restoreTimer=0,frameTimer=0,selectionTimer=0,redTimer=0,heatPeekTimer=0,heatPauseTimer=0,flowTimer=0,bluetoothTimer=0,bluetoothBlinkTimer=0,pairingPulseTimer=0,pairingFrame=0,activeSequence='',pauseBlink=true,pauseBlinkNextAt=0,heatPauseScreen=false,transientReturnPage='idle',wakeIdleTimer=0,wakeShutdownTimer=0,wakeAnimFrame=0,wakeLogoTimer=0,wakeAnimationStart=0,lowBatteryTimer=0,batteryTimer=0,batteryBlinkTimer=0,maintenanceTimer=0,otaProgressTimer=0,faultTimer=0,wakeWaitStartedAt=0,faultWaitStartedAt=0;
+  const HEAT_DURATION_SEC=300,HEAT_PEEK_MS=10000;
+  const frameSets={
+    boot:Array.from({length:16},(_,i)=>`assets/frames/start/momcozy_boot_long_random_frame_${String(i+1).padStart(2,'0')}.png`),
+    heating:Array.from({length:16},(_,i)=>`assets/frames/heating/frame_${String(i+1).padStart(2,'0')}.png`),
+    red:Array.from({length:16},(_,i)=>`assets/frames/Redlight/Redlight_${String(i+1).padStart(2,'0')}.png`),
+    expression:Array.from({length:10},(_,i)=>`assets/frames/ripple/expression/frame_${String(i).padStart(2,'0')}.png`),
+    mixed:Array.from({length:10},(_,i)=>`assets/frames/ripple/mixed/frame_${String(i).padStart(2,'0')}.png`),
+    stimulation:Array.from({length:10},(_,i)=>`assets/frames/ripple/stimulation/frame_${String(i).padStart(2,'0')}.png`)
+  };
+  const rippleVideos={stimulation:'assets/frames/ripple/stimulation/ripple-highfreq-16gray-loop5.mp4',expression:'assets/frames/ripple/expression/ripple-lowfreq-16gray-loop5.mp4',mixed:'assets/frames/ripple/mixed/ripple-combined-16gray-loop5.mp4'};
+  const decodedFrames=Object.fromEntries(Object.entries(frameSets).map(([name,paths])=>[name,paths.map(path=>{const img=new Image();img.src=asset(path);return img})]));
+  // Keep pause-state bitmaps decoded before the timed 3s/1s switch.
+  const preloadedPauseScreens=['stimulation','mixed','expression'].map(mode=>{const img=new Image();img.src=asset(`assets/ui/idle-pause-${mode}-dynamic.png`);return img});
+  preloadedPauseScreens.push(Object.assign(new Image(),{src:asset('assets/ui/heatingPauseDynamic.png')}));
+  const seqDur={boot:105,heating:110,red:105,expression:100,mixed:66,stimulation:32};
+  function stopMotion(){clearInterval(frameTimer);clearTimeout(frameTimer);frameTimer=0;activeSequence='';motion.classList.remove('show','heating-animation','red-animation');motion.removeAttribute('src');rippleVideo.pause();rippleVideo.classList.remove('show');rippleVideo.removeAttribute('src')}
+  function playSequence(name,loop=true){
+    stopMotion();activeSequence=name;
+    if(rippleVideos[name]){rippleVideo.loop=loop;rippleVideo.src=asset(rippleVideos[name]);rippleVideo.load();rippleVideo.classList.add('show');rippleVideo.play().catch(()=>{});return}
+    const frames=frameSets[name],images=decodedFrames[name];if(!frames||!images)return;
+    let i=0;
+    Promise.all(images.map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve())).then(()=>{
+      if(activeSequence!==name)return;
+      if(!images[0]?.naturalWidth)return;
+      motion.src=images[0].src;
+      if(name==='heating')motion.classList.add('heating-animation');if(name==='red')motion.classList.add('red-animation');motion.classList.add('show');
+      let logoHoldAdded=false;
+      const advanceFrame=()=>{
+        i++;
+        if(i>=images.length){if(!loop){stopMotion();if(name==='boot'&&s.page==='boot'){s.page='idle';render();if(s.flowType==='first')startFirstBinding();else if(s.flowType==='daily')startDailyBluetooth()}return}i=0}
+        motion.src=images[i].src;
+        if(name==='boot'&&i===12&&!logoHoldAdded){
+          logoHoldAdded=true;clearInterval(frameTimer);
+          frameTimer=setTimeout(()=>{frameTimer=setInterval(advanceFrame,seqDur[name]||100)},1000);
+        }
+      };
+      frameTimer=setInterval(advanceFrame,seqDur[name]||100);
+    });
+  }
+  function fmtTime(sec){const m=Math.floor(Math.max(0,sec)/60),v=Math.max(0,sec)%60;return `${String(m).padStart(2,'0')}:${String(v).padStart(2,'0')}`}
+  function updateWaitProgress(){
+    const wakeWaiting=s.wakeFlow&&(s.wakeStage==='sleep'||s.wakeStage==='sleepAgain');
+    const wakeDone=s.wakeFlow&&['shutdown','logo','off'].includes(s.wakeStage);
+    const wakeSeconds=wakeDone?840:wakeWaiting?Math.min(840,Math.floor((Date.now()-wakeWaitStartedAt)/1000)):0;
+    document.querySelector('#wakeShutdownFill').style.width=`${wakeSeconds/840*100}%`;
+    document.querySelector('#wakeShutdownTime').textContent=fmtTime(840-wakeSeconds);
+    const faultWaiting=s.faultFlow&&s.faultStage==='fault';
+    const faultDone=s.faultFlow&&['shutdown','off','logo','faultAgain'].includes(s.faultStage);
+    const faultSeconds=faultDone?900:faultWaiting?Math.min(900,Math.floor((Date.now()-faultWaitStartedAt)/1000)):0;
+    document.querySelector('#faultWaitFill').style.width=`${faultSeconds/900*100}%`;
+    document.querySelector('#faultWaitTime').textContent=fmtTime(900-faultSeconds);
+  }
+  function stopHeatPauseCycle(){clearTimeout(heatPauseTimer);heatPauseTimer=0;heatPauseScreen=false}
+  function startHeatPauseCycle(){
+    clearTimeout(heatPauseTimer);heatPauseScreen=false;
+    const tick=()=>{
+      if(!(s.running&&s.paused&&s.heat&&s.heatPaused)){stopHeatPauseCycle();render();return}
+      heatPauseScreen=!heatPauseScreen;render();
+      heatPauseTimer=setTimeout(tick,heatPauseScreen?1000:3000);
+    };
+    heatPauseTimer=setTimeout(tick,3000);
+  }
+  function drawCurrentLevel(){
+    ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font=`600 ${s.level>=10?14:18}px \"Aeonik Soft Pro\",Arial,sans-serif`;
+    if('letterSpacing' in ctx)ctx.letterSpacing='0.35px';
+    ctx.fillText(`Lv${s.level}`,58,23.5);
+    if('letterSpacing' in ctx)ctx.letterSpacing='0px';
+  }
+  function drawPauseBlink(){
+    // The pause page keeps its mode artwork static; only the time digits blink.
+    // Clear past the final digit's full glyph width so no right-edge stroke remains.
+    ctx.clearRect(20,25,80,35);ctx.fillStyle='#fff';ctx.textBaseline='alphabetic';ctx.textAlign='left';
+    if(pauseBlink){ctx.font='600 26px \"Aeonik Soft Pro\",Arial,sans-serif';ctx.fillText(fmtTime(s.runElapsed),25,57)}
+  }
+  function pauseViewVisible(){return s.running&&s.paused&&(s.page==='idle'||(s.page==='heating'&&s.heat&&s.heatPaused&&!heatPauseScreen))}
+  function drawBatteryGlyph(stage){
+    const x=41,y=20;[7,21,34,66,79,93].forEach((dot,i)=>{ctx.fillStyle=i===2||i===3?'#fff':'#777';ctx.beginPath();ctx.arc(dot,35,1.1,0,Math.PI*2);ctx.fill()});ctx.strokeStyle='#fff';ctx.fillStyle='#fff';ctx.lineWidth=2.3;ctx.beginPath();ctx.roundRect(x,y,18,25,2);ctx.stroke();ctx.fillRect(47,17,6,3);
+    if(stage==='warning'){ctx.beginPath();ctx.moveTo(44,41);ctx.lineTo(45,37);ctx.lineTo(50,34);ctx.lineTo(50,42);ctx.closePath();ctx.fill()}
+    if(stage==='protection'){ctx.fillRect(49,25,2,10);ctx.beginPath();ctx.arc(50,39,1.3,0,Math.PI*2);ctx.fill()}
+    if(stage==='charging'){ctx.beginPath();ctx.moveTo(51,24);ctx.lineTo(46,33);ctx.lineTo(50,33);ctx.lineTo(49,41);ctx.lineTo(55,30);ctx.lineTo(51,30);ctx.closePath();ctx.fill()}
+    if(stage==='full')ctx.fillRect(44,23,12,19);
+    if(stage==='charging'||stage==='full'){ctx.textAlign='center';ctx.font='600 11px "Aeonik Soft Pro",Arial,sans-serif';ctx.fillText(stage==='full'?'100%':'50%',50,62);ctx.textAlign='left'}
+  }
+  function drawOverlay(){
+    ctx.clearRect(0,0,100,70);ctx.fillStyle='#fff';ctx.textBaseline='alphabetic';ctx.textAlign='left';
+    if(s.faultFlow){
+      if(s.faultStage==='running'||s.faultStage==='resumed'){ctx.font='600 26px "Aeonik Soft Pro",Arial,sans-serif';ctx.textAlign='center';ctx.fillText(fmtTime(s.runElapsed),50,34);ctx.textAlign='left'}
+      if(s.faultStage==='paused'&&!pauseBlink){ctx.fillStyle='#000';ctx.fillRect(21,32,79,29)}
+      if(s.faultStage==='returned')drawCurrentLevel();
+      if(s.faultStage==='shutdown'){ctx.textAlign='center';ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(50,28,15,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(50,28,15,-Math.PI/2,-Math.PI/2+Math.PI*2*s.shutdownProgress);ctx.stroke();ctx.font='600 9px "Aeonik Soft Pro",Arial,sans-serif';ctx.fillText('Power off',50,59);ctx.textAlign='left'}
+    }else if(s.batteryFlow){
+      if(s.batteryStage==='standby'||s.batteryStage==='returned')drawCurrentLevel();
+      if(s.batteryFlow==='reminder'&&s.batteryStage==='warning'){[8,15,22,78,85,92].forEach((x,i)=>{ctx.fillStyle=i===2||i===3?'#fff':'#555';ctx.beginPath();ctx.arc(x,35,1.25,0,Math.PI*2);ctx.fill()})}
+      if(s.batteryStage==='shutdown'){ctx.textAlign='center';ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(50,28,15,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(50,28,15,-Math.PI/2,-Math.PI/2+Math.PI*2*s.shutdownProgress);ctx.stroke();ctx.font='600 9px "Aeonik Soft Pro",Arial,sans-serif';ctx.fillText('Power off',50,59);ctx.textAlign='left'}
+    }else if(s.maintenanceFlow){
+      if(s.maintenanceStage==='standby'||s.maintenanceStage==='returned')drawCurrentLevel();
+      if(s.maintenanceFlow==='ota'&&s.maintenanceStage==='updating'){
+        ctx.textAlign='center';ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(50,27,15,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(50,27,15,-Math.PI/2,-Math.PI/2+Math.PI*2*s.otaProgress/100);ctx.stroke();ctx.font='600 9px "Aeonik Soft Pro",Arial,sans-serif';ctx.fillText(`${s.otaProgress}%`,50,59);ctx.textAlign='left';
+      }else if(s.maintenanceStage==='shutdown'){
+        ctx.textAlign='center';ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(50,27,15,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(50,27,15,-Math.PI/2,-Math.PI/2+Math.PI*2*s.shutdownProgress);ctx.stroke();ctx.font='600 9px "Aeonik Soft Pro",Arial,sans-serif';ctx.fillText('Power off',50,59);ctx.textAlign='left';
+      }
+    }else if(s.lowBatteryFlow||s.wakeFlow||s.powerOffSequence){
+      if(s.lowBatteryFlow&&s.lowBatteryStage==='running'){
+        ctx.font='600 26px "Aeonik Soft Pro",Arial,sans-serif';ctx.textAlign='center';ctx.fillText(fmtTime(s.runElapsed),50,34);ctx.textAlign='left';
+      }else if(((s.wakeFlow||s.powerOffSequence)&&s.wakeStage==='shutdown')||(s.lowBatteryFlow&&s.lowBatteryStage==='shutdown')){
+        ctx.textAlign='center';ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(50,28,15,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(50,28,15,-Math.PI/2,-Math.PI/2+Math.PI*2*s.shutdownProgress);ctx.stroke();ctx.font='600 9px "Aeonik Soft Pro",Arial,sans-serif';ctx.fillText('Power off',50,59);ctx.textAlign='left';
+      }
+    }else if(s.page==='pairing'){
+      if(pairingBluetooth.complete&&pairingBluetooth.naturalWidth)ctx.drawImage(pairingBluetooth,30,15,40,40);
+      for(let i=0;i<6;i++){ctx.globalAlpha=i%3===pairingFrame?0.9:0.28;ctx.beginPath();ctx.arc(i<3?18+i*6:70+(i-3)*4,35,0.95,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+    }else if(s.power&&s.page==='idle'&&s.bluetoothStatus==='connecting'){
+      // Lv remains fixed on the standby screen; only the Bluetooth glyph blinks.
+      drawCurrentLevel();
+      if(s.bluetoothVisible&&standbyBluetooth.complete&&standbyBluetooth.naturalWidth)ctx.drawImage(standbyBluetooth,9,10,18,14);
+    }else if(s.page==='level'){
+      ctx.font='600 33px \"Aeonik Soft Pro\",Arial,sans-serif';ctx.textAlign='center';ctx.fillText(String(Math.floor(s.level/10)),24,39);ctx.fillText(String(s.level%10),45,39);
+      ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(59,39);ctx.lineTo(65,27);ctx.stroke();
+      ctx.font='600 18px \"Aeonik Soft Pro\",Arial,sans-serif';ctx.fillText('15',77.5,39);ctx.textAlign='left';
+      const x0=6,w=4,g=2;
+      for(let i=0;i<15;i++){
+        const selected=i===s.level-1,barH=selected?9:6,barY=selected?51:54;
+        ctx.fillStyle=i<s.level?'#fff':'#6c6c6c';ctx.beginPath();ctx.roundRect(x0+i*(w+g),barY,w,barH,1);ctx.fill();
+      }
+    }else if(s.running&&s.paused&&s.heat&&s.heatPaused&&heatPauseScreen){
+      ctx.font='600 26px \"Aeonik Soft Pro\",Arial,sans-serif';ctx.fillText(`${s.heatTemp}°`,36,24);
+    }else if(s.page==='red-settings'){
+      // Red-light setting artwork owns this screen; never overlay pump pause UI.
+    }else if(s.page==='red'){
+      ctx.font='600 30px \"Aeonik Soft Pro\",Arial,sans-serif';ctx.textAlign='center';ctx.fillText(fmtTime(s.redElapsed),50,25);ctx.textAlign='left';
+    }else if(pauseViewVisible()){
+      drawCurrentLevel();
+      drawPauseBlink();
+    }else if(s.running&&s.page==='idle'){
+      ctx.font='600 26px \"Aeonik Soft Pro\",Arial,sans-serif';ctx.textAlign='center';ctx.fillText(fmtTime(s.runElapsed),50,34);ctx.textAlign='left'
+    }else if(s.power&&s.page==='idle'){
+      drawCurrentLevel()
+    }else if(s.page==='heat-settings'){
+      ctx.font='600 26px \"Aeonik Soft Pro\",Arial,sans-serif';ctx.fillText(`${s.heatTemp}°`,36,24);
+    }else if(s.page==='heating'){
+      ctx.font='600 26px \"Aeonik Soft Pro\",Arial,sans-serif';ctx.fillText(`${s.heatTemp}°`,36,24);
+    }
+  }
+  function baseScreen(){
+    if(s.faultFlow){if(s.faultStage==='running'||s.faultStage==='resumed')return 'runBase';if(s.faultStage==='fault'||s.faultStage==='faultAgain')return 'figma/fault-u32';if(s.faultStage==='paused')return 'figma/fault-paused';if(s.faultStage==='logo')return 'off';if(s.faultStage==='returned')return 'standby-stimulation';return 'modeBlank'}
+    if(s.batteryFlow){if(s.batteryFlow==='reminder'){if(s.batteryStage==='warning')return s.batteryBlinkVisible?'figma/low-reminder':'modeBlank';if(s.batteryStage==='standby'||s.batteryStage==='returned')return `standby-low-on-${modes[s.mode]}`}if(s.batteryStage==='standby'||s.batteryStage==='returned')return `standby-${modes[s.mode]}`;if(s.batteryStage==='protection')return s.batteryBlinkVisible?'figma/low-protection':'modeBlank';if(s.batteryStage==='charging')return 'figma/charge-50';if(s.batteryStage==='full')return 'figma/charge-100';return 'modeBlank'}
+    if(s.maintenanceFlow){
+      if(s.maintenanceStage==='standby'||s.maintenanceStage==='returned')return 'standby-expression';
+      if(s.maintenanceStage==='success')return 'done';
+      if(s.maintenanceStage==='failure')return 'connection-failed';
+      if(s.maintenanceStage==='logo')return 'off';
+      return 'modeBlank';
+    }
+    if(s.lowBatteryFlow){
+      if(s.lowBatteryStage==='running')return 'runBase';
+      if(s.lowBatteryStage==='alert')return s.batteryBlinkVisible?'figma/low-protection':'modeBlank';
+      if(s.lowBatteryStage==='logo')return 'off';
+      return 'modeBlank';
+    }
+    if(s.powerOffSequence)return s.wakeStage==='logo'?'off':'modeBlank';
+    if(s.wakeFlow){
+      if(s.wakeStage==='awake')return 'figma/1078_229';
+      if(s.wakeStage==='sleep'||s.wakeStage==='sleepAgain')return 'wake-battery';
+      if(s.wakeStage==='logo')return 'off';
+      return 'modeBlank';
+    }
+    if(!s.power)return 'modeBlank';
+    if(s.page==='boot')return 'modeBlank';
+    if(s.page==='level')return 'levelDynamic';
+    if(s.page==='heat-settings')return 'heatSettings';
+    if(s.running&&s.paused&&s.heat&&s.heatPaused)return heatPauseScreen?'heatingPauseDynamic':`idle-pause-${modes[s.mode]}-dynamic`;
+    if(s.heat&&s.heatPaused)return 'heatingPauseDynamic';
+    if(s.page==='heating')return 'heating';
+    if(s.page==='red-settings')return s.redMinutes===10?'red10':'redSettings';
+    if(s.page==='red')return 'redDynamic';
+    if(s.page==='pairing')return 'modeBlank';
+    if(s.page==='connectionFailed')return 'connection-failed';
+    if(s.page==='reset')return 'reset';
+    if(s.page==='mode')return `mode-card-${modes[s.mode]}`;
+    if(s.page==='done')return 'done';
+    if(s.running&&s.paused&&s.page==='idle')return `idle-pause-${modes[s.mode]}-dynamic`;
+    if(s.running)return 'runDynamic';
+    return s.page==='idle'?modes[s.mode]:s.page;
+  }
+  function render(){
+    document.querySelector('.device').classList.toggle('night-on',s.power&&s.night);
+    const key=baseScreen();
+    const isStandby=!s.batteryFlow&&!s.maintenanceFlow&&!s.wakeFlow&&!s.lowBatteryFlow&&!s.powerOffSequence&&s.power&&s.page==='idle'&&!s.running;
+    const standbyMode=isStandby?(s.batteryLow?`standby-low-on-${modes[s.mode]}${s.bluetoothStatus!=='connected'?'-no-bt':''}`:`standby-${modes[s.mode]}${s.bluetoothStatus!=='connected'?'-no-bt':''}`):'';
+    const visualKey=isStandby?standbyMode:(key==='runDynamic'?'runBase':(key==='heatingPauseDynamic'?'heatingPauseDynamic':(key==='heating'&&s.paused?'heatingPauseDynamic':(key==='heatSettings'||key==='heating'?'heatSettingsDynamic':key))));
+    const nextScreenSrc=asset(`assets/ui/${visualKey}.png`);
+    if(screen.getAttribute('src')!==nextScreenSrc){screen.classList.add('hidden');overlay.classList.add('hidden');screen.src=nextScreenSrc}
+    else if(screen.complete&&screen.naturalWidth){screen.classList.remove('hidden');overlay.classList.remove('hidden');drawOverlay()}
+    else{screen.classList.add('hidden');overlay.classList.add('hidden')}
+    const sequence=s.faultFlow&&['running','resumed'].includes(s.faultStage)?modes[s.mode]:(s.page==='boot'?'boot':(s.page==='heating'&&!s.heatPaused?'heating':s.page==='red'?'red':(s.running&&!s.paused&&s.page==='idle'?modes[s.mode]:'')));
+    if(sequence){if(activeSequence!==sequence)playSequence(sequence,sequence!=='boot')}
+    else stopMotion();
+  }
+  const wakeNodes=document.querySelector('#wakeFlowNodes');
+  function updateWakeNodes(){wakeNodes.classList.toggle('show',s.wakeFlow);document.querySelector('#wakeWaitProgress').classList.toggle('show',s.wakeFlow);document.querySelectorAll('.wake-node[data-wake-stage]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wakeStage===s.wakeStage)))}
+  function clearWakeTimers(){clearTimeout(wakeIdleTimer);clearTimeout(wakeShutdownTimer);clearTimeout(wakeLogoTimer);cancelAnimationFrame(wakeAnimFrame);wakeIdleTimer=wakeShutdownTimer=wakeLogoTimer=wakeAnimFrame=0}
+  function animateShutdownRing(onComplete){wakeAnimationStart=performance.now();const tick=now=>{s.shutdownProgress=Math.min(1,(now-wakeAnimationStart)/3000);drawOverlay();if(s.shutdownProgress<1)wakeAnimFrame=requestAnimationFrame(tick);else{wakeAnimFrame=0;wakeLogoTimer=setTimeout(onComplete,250)}};wakeAnimFrame=requestAnimationFrame(tick)}
+  const otaNodes=document.querySelector('#otaNodes'),factoryNodes=document.querySelector('#factoryNodes');
+  function updateMaintenanceNodes(){otaNodes.classList.toggle('show',s.maintenanceFlow==='ota');factoryNodes.classList.toggle('show',s.maintenanceFlow==='factory');document.querySelectorAll('.wake-node[data-service][data-stage]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.service===s.maintenanceFlow&&b.dataset.stage===s.maintenanceStage)))}
+  function clearMaintenanceFlow(){clearTimeout(maintenanceTimer);clearInterval(otaProgressTimer);maintenanceTimer=otaProgressTimer=0;s.maintenanceFlow='';s.maintenanceStage='';updateMaintenanceNodes()}
+  function setMaintenanceStage(type,stage,auto=false){clearTimeout(maintenanceTimer);clearInterval(otaProgressTimer);maintenanceTimer=otaProgressTimer=0;clearWakeTimers();s.maintenanceFlow=type;s.maintenanceStage=stage;if(type==='factory'&&stage==='returned'&&maintenanceOutcomes.factory==='success')s.level=3;if(type==='ota'&&stage==='updating')s.otaProgress=0;if(type==='ota'&&stage==='success')s.otaProgress=100;s.power=true;s.running=false;s.paused=false;s.heat=0;s.heatPaused=false;s.heatingElapsed=0;s.red=0;s.redElapsed=0;s.runElapsed=0;s.page=stage==='standby'||stage==='returned'?'idle':(type==='ota'?'ota':'factory');s.shutdownProgress=0;updateMaintenanceNodes();render();
+    if(stage==='standby'&&auto)maintenanceTimer=setTimeout(()=>setMaintenanceStage(type,type==='ota'?'updating':'shutdown',true),700);
+    if(stage==='updating'&&auto){const started=performance.now(),target=maintenanceOutcomes.ota==='success'?100:75;otaProgressTimer=setInterval(()=>{s.otaProgress=Math.min(target,Math.round(target*(performance.now()-started)/2400));document.querySelector('#otaNodes [data-stage="updating"] span').textContent=`${s.otaProgress}%`;drawOverlay()},50);maintenanceTimer=setTimeout(()=>setMaintenanceStage(type,maintenanceOutcomes.ota==='success'?'success':'failure',true),2500)}
+    if(stage==='success'&&auto)maintenanceTimer=setTimeout(()=>setMaintenanceStage(type,'shutdown',true),900);
+    if(stage==='shutdown')animateShutdownRing(()=>setMaintenanceStage(type,type==='ota'||maintenanceOutcomes.factory==='success'?'logo':'failure',true));
+    if(stage==='logo'&&auto)maintenanceTimer=setTimeout(()=>setMaintenanceStage(type,'returned'),1400);
+    if(stage==='failure'&&auto)maintenanceTimer=setTimeout(()=>setMaintenanceStage(type,'returned'),1300);
+    const messages={standby:type==='ota'?'设备已待机，准备进入 OTA 升级。':'设备处于待机，可执行恢复出厂设置。',updating:'OTA 升级中：进度环逐步加载，成功时到达 100%；升级期间电源键不可中断。',success:'OTA 升级已达 100%，设备将自动重启。',failure:type==='ota'?'OTA 升级中断，正在返回待机。':'恢复出厂设置失败，正在返回原待机状态。',shutdown:type==='ota'?'升级成功，正在自动重启。':maintenanceOutcomes.factory==='success'?'恢复出厂设置完成，正在重启。':'正在尝试恢复出厂设置。',logo:'显示 Momcozy 开机 Logo。',returned:type==='ota'?(maintenanceOutcomes.ota==='success'?'升级成功，设备已重启并返回待机。':'升级失败，设备已返回待机。'):(maintenanceOutcomes.factory==='success'?'恢复出厂设置成功，设备已重启并返回待机。':'恢复出厂设置失败，设备已返回原待机状态。')};
+    setFlowStatus(messages[stage]||'流程进行中。')
+  }
+  function startMaintenanceFlow(type){clearBatteryFlow();clearTimeout(lowBatteryTimer);lowBatteryTimer=0;s.lowBatteryFlow=false;s.lowBatteryStage='';updateLowBatteryNodes();s.wakeFlow=false;s.wakeStage='';updateWakeNodes();s.powerOffSequence=false;clearTimeout(selectionTimer);clearTimeout(restoreTimer);clearTimeout(heatPeekTimer);stopHeatPauseCycle();clearInterval(redTimer);clearWakeTimers();clearSystemFlow();setMaintenanceStage(type,'standby',true)}
+  document.querySelectorAll('.wake-node[data-service][data-stage]').forEach(b=>b.addEventListener('click',()=>setMaintenanceStage(b.dataset.service,b.dataset.stage)));
+  document.querySelectorAll('.result-button[data-service-result]').forEach(button=>button.addEventListener('click',()=>{maintenanceOutcomes[button.dataset.service]=button.dataset.serviceResult;document.querySelectorAll(`.result-button[data-service="${button.dataset.service}"]`).forEach(option=>option.setAttribute('aria-pressed',String(option===button)));if(s.maintenanceFlow===button.dataset.service)setFlowStatus(`已选择${button.dataset.service==='ota'?'OTA升级':'恢复出厂设置'}${maintenanceOutcomes[button.dataset.service]==='success'?'成功':'失败'}分支。`)}));
+  document.querySelector('#otaTrigger').addEventListener('click',()=>startMaintenanceFlow('ota'));
+  document.querySelector('#factoryTrigger').addEventListener('click',()=>startMaintenanceFlow('factory'));
+  const lowBatteryNodes=document.querySelector('#lowBatteryNodes');
+  function updateLowBatteryNodes(){lowBatteryNodes.classList.toggle('show',s.lowBatteryFlow);document.querySelectorAll('.wake-node[data-low-stage]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lowStage===s.lowBatteryStage)))}
+  function setLowBatteryStage(stage,auto=false){clearBatteryFlow();clearMaintenanceFlow();clearTimeout(lowBatteryTimer);clearInterval(batteryBlinkTimer);lowBatteryTimer=batteryBlinkTimer=0;clearWakeTimers();s.lowBatteryFlow=true;s.lowBatteryStage=stage;s.powerOffSequence=false;s.wakeFlow=false;s.wakeStage='';s.power=stage!=='off';s.running=stage==='running'||stage==='alert';s.paused=false;s.runElapsed=171;s.heat=0;s.heatPaused=false;s.heatingElapsed=0;s.red=0;s.redElapsed=0;s.page=stage==='running'?'idle':(stage==='off'?'off':'lowBattery');s.shutdownProgress=0;s.batteryBlinkVisible=true;heatPauseScreen=false;updateWakeNodes();updateLowBatteryNodes();render();
+    if(stage==='running'&&auto)lowBatteryTimer=setTimeout(()=>setLowBatteryStage('alert',true),1200);
+    if(stage==='alert'&&auto){batteryBlinkTimer=setInterval(()=>{s.batteryBlinkVisible=!s.batteryBlinkVisible;render()},500);lowBatteryTimer=setTimeout(()=>setLowBatteryStage('shutdown',true),3000)}
+    if(stage==='shutdown')animateShutdownRing(()=>setLowBatteryStage('logo',true));
+    if(stage==='logo'&&auto)lowBatteryTimer=setTimeout(()=>setLowBatteryStage('off'),1400);
+    setFlowStatus(stage==='running'?'吸乳运行中，当前电量低于 5%。':stage==='alert'?'极低电池保护图标闪烁 3 秒，随后停止工作并关机。':stage==='shutdown'?'已停止工作，关机进度环正在填充。':stage==='logo'?'数据已保存，正在显示 Momcozy 关机 Logo。':'极低电保护完成，设备已关机。')
+  }
+  function startLowBatteryFlow(){clearTimeout(selectionTimer);clearTimeout(restoreTimer);clearTimeout(heatPeekTimer);stopHeatPauseCycle();clearInterval(redTimer);clearWakeTimers();clearSystemFlow();setLowBatteryStage('running',true)}
+  function setWakeStage(stage,hold=false){clearBatteryFlow();clearMaintenanceFlow();clearTimeout(lowBatteryTimer);lowBatteryTimer=0;s.lowBatteryFlow=false;s.lowBatteryStage='';updateLowBatteryNodes();clearWakeTimers();s.powerOffSequence=false;s.wakeFlow=true;s.wakeStage=stage;if(stage==='sleep'||stage==='sleepAgain')wakeWaitStartedAt=Date.now();s.power=stage==='awake'||stage==='sleep'||stage==='sleepAgain'||stage==='shutdown'||stage==='logo';s.running=false;s.paused=false;s.heat=0;s.heatPaused=false;s.red=0;s.page=stage==='awake'?'idle':(stage==='logo'?'off':'wakeFlow');s.shutdownProgress=0;updateWakeNodes();updateWaitProgress();render();
+    if(stage==='awake')wakeIdleTimer=setTimeout(()=>setWakeStage('sleepAgain'),60000);
+    if(stage==='sleep'||stage==='sleepAgain')wakeShutdownTimer=setTimeout(()=>setWakeStage('shutdown'),14*60*1000);
+    if(stage==='shutdown')animateShutdownRing(()=>setWakeStage('logo'));
+    if(stage==='logo'&&!hold)wakeLogoTimer=setTimeout(()=>setWakeStage('off'),1400);
+    setFlowStatus(stage==='awake'?'屏幕已唤醒；1 分钟无操作后仅显示电池图标。':stage==='sleep'||stage==='sleepAgain'?'屏幕已熄灭；任意实体键可唤醒，持续静默 14 分钟后进入关机动画。':stage==='shutdown'?'静默 14 分钟：关机进度环正在填充。':stage==='logo'?'关机动画完成，显示 Momcozy Logo。':stage==='off'?'设备已关机。':'已进入待唤醒状态；按任意实体键唤醒。')
+  }
+  function wakeFlowKey(){if(!s.wakeFlow)return false;if(s.wakeStage==='sleep'||s.wakeStage==='sleepAgain'){setWakeStage('awake');return true}if(s.wakeStage==='shutdown'||s.wakeStage==='logo'||s.wakeStage==='off'){setWakeStage('awake');return true}clearTimeout(wakeIdleTimer);wakeIdleTimer=setTimeout(()=>setWakeStage('sleepAgain'),60000);return false}
+  document.querySelector('#wakeFlowTrigger').addEventListener('click',()=>{clearSystemFlow();setWakeStage('sleep')});
+  document.querySelectorAll('.wake-node[data-wake-stage]').forEach(button=>button.addEventListener('click',()=>{clearSystemFlow();setWakeStage(button.dataset.wakeStage,true)}));
+  document.querySelector('#lowBatteryTrigger').addEventListener('click',startLowBatteryFlow);
+  document.querySelectorAll('.wake-node[data-low-stage]').forEach(button=>button.addEventListener('click',()=>setLowBatteryStage(button.dataset.lowStage)));
+  const reminderNodes=document.querySelector('#reminderNodes'),chargingNodes=document.querySelector('#chargingNodes');
+  function updateBatteryNodes(){reminderNodes.classList.toggle('show',s.batteryFlow==='reminder');chargingNodes.classList.toggle('show',s.batteryFlow==='charging');document.querySelectorAll('[data-battery-stage]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.battery===s.batteryFlow&&b.dataset.batteryStage===s.batteryStage)))}
+  function clearBatteryFlow(){clearTimeout(batteryTimer);clearInterval(batteryBlinkTimer);batteryTimer=batteryBlinkTimer=0;s.batteryFlow='';s.batteryStage='';updateBatteryNodes()}
+  function setBatteryStage(type,stage,auto=false){clearTimeout(batteryTimer);clearInterval(batteryBlinkTimer);batteryTimer=batteryBlinkTimer=0;clearWakeTimers();s.wakeFlow=false;s.wakeStage='';updateWakeNodes();s.batteryFlow=type;s.batteryStage=stage;if(type==='reminder')s.batteryLow=true;if(type==='charging'&&(stage==='charging'||stage==='full'))s.batteryLow=false;s.power=stage!=='off';s.running=false;s.paused=false;s.page=stage==='standby'||stage==='returned'?'idle':'battery';s.shutdownProgress=0;s.batteryBlinkVisible=true;updateBatteryNodes();render();
+    if(type==='reminder'&&stage==='standby'&&auto)batteryTimer=setTimeout(()=>setBatteryStage(type,'warning',true),700);
+    if(type==='reminder'&&stage==='warning'&&auto){batteryBlinkTimer=setInterval(()=>{s.batteryBlinkVisible=!s.batteryBlinkVisible;render()},500);batteryTimer=setTimeout(()=>setBatteryStage(type,'returned'),3000)}
+    if(type==='charging'){if(stage==='protection'&&auto){batteryBlinkTimer=setInterval(()=>{s.batteryBlinkVisible=!s.batteryBlinkVisible;render()},500);batteryTimer=setTimeout(()=>setBatteryStage(type,'charging',true),3000)}if(stage==='charging'&&auto)batteryTimer=setTimeout(()=>setBatteryStage(type,'full'),2600);if(stage==='shutdown')animateShutdownRing(()=>setBatteryStage(type,'off'))}
+    setFlowStatus(type==='reminder'?(stage==='standby'?'电量低于 20%，先显示低电待机画面。':stage==='warning'?'居中低电提醒持续 3 秒，然后返回。':'已返回低电待机，电池仍显示低电状态。'):(stage==='protection'?'接入充电前，极低电保护图标闪烁 3 秒。':stage==='full'?'充电已满；按电源键查看关机动画。':stage==='charging'?'已插入电源，显示充电中 50%。':stage==='shutdown'?'正在关机。':'电量状态：'+stage));
+  }
+  function startBatteryFlow(type){clearMaintenanceFlow();clearTimeout(lowBatteryTimer);s.lowBatteryFlow=false;s.lowBatteryStage='';updateLowBatteryNodes();clearWakeTimers();s.wakeFlow=false;s.wakeStage='';updateWakeNodes();s.powerOffSequence=false;clearSystemFlow();clearTimeout(selectionTimer);clearTimeout(restoreTimer);clearTimeout(heatPeekTimer);stopHeatPauseCycle();clearInterval(redTimer);s.heat=0;s.red=0;setBatteryStage(type,type==='reminder'?'standby':'protection',true)}
+  document.querySelector('#batteryReminderTrigger').addEventListener('click',()=>startBatteryFlow('reminder'));
+  document.querySelector('#batteryChargingTrigger').addEventListener('click',()=>startBatteryFlow('charging'));
+  document.querySelectorAll('[data-battery-stage]').forEach(b=>b.addEventListener('click',()=>setBatteryStage(b.dataset.battery,b.dataset.batteryStage)));
+  const faultNodes=document.querySelector('#faultNodes');
+  function updateFaultNodes(){faultNodes.classList.toggle('show',s.faultFlow);document.querySelector('#faultWaitProgress').classList.toggle('show',s.faultFlow);document.querySelectorAll('[data-fault-stage]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.faultStage===s.faultStage)))}
+  function clearFaultFlow(){clearTimeout(faultTimer);faultTimer=0;s.faultFlow=false;s.faultStage='';pauseBlink=true;pauseBlinkNextAt=0;updateFaultNodes()}
+  function setFaultStage(stage,auto=false){
+    clearTimeout(faultTimer);faultTimer=0;clearWakeTimers();s.faultFlow=true;s.faultStage=stage;if(stage==='fault')faultWaitStartedAt=Date.now();s.power=stage!=='off';s.running=false;s.paused=false;s.page='fault';s.shutdownProgress=0;pauseBlink=true;pauseBlinkNextAt=0;
+    if(stage==='running'||stage==='resumed')s.runElapsed=171;
+    if(stage==='returned'){s.page='idle';s.mode=0;s.level=3;s.runElapsed=0}
+    updateFaultNodes();updateWaitProgress();render();
+    if(stage==='running'&&auto)faultTimer=setTimeout(()=>setFaultStage('fault',true),1100);
+    if(stage==='fault')faultTimer=setTimeout(()=>setFaultStage('shutdown',true),15*60*1000);
+    if(stage==='shutdown')animateShutdownRing(()=>setFaultStage('off',true));
+    if(stage==='off'&&auto)faultTimer=setTimeout(()=>setFaultStage('logo',true),1100);
+    if(stage==='logo'&&auto)faultTimer=setTimeout(()=>setFaultStage('returned'),1400);
+    setFlowStatus(({running:'吸乳运行中，模拟发生 U32 故障。',fault:'U32：吸乳已暂停。故障解除后进入暂停待机；持续 15 分钟未解除则关机。',paused:'故障已解除，保持当前时间的暂停待机；按电源键继续吸乳。',resumed:'按电源键继续运行吸乳。',shutdown:'故障持续 15 分钟，正在显示关机动画。',off:'设备已关机。',logo:'重新开机，显示 Momcozy Logo。',returned:'故障已解除，返回待机；若故障持续可查看 U32 再现。',faultAgain:'重新开机后故障未恢复，U32 再现。'})[stage]);
+  }
+  function startFaultFlow(){clearFaultFlow();clearBatteryFlow();clearMaintenanceFlow();clearTimeout(lowBatteryTimer);s.lowBatteryFlow=false;s.lowBatteryStage='';updateLowBatteryNodes();clearWakeTimers();s.wakeFlow=false;s.wakeStage='';updateWakeNodes();s.powerOffSequence=false;clearTimeout(selectionTimer);clearTimeout(restoreTimer);clearTimeout(heatPeekTimer);stopHeatPauseCycle();clearInterval(redTimer);s.heat=0;s.red=0;clearSystemFlow();setFaultStage('running',true)}
+  document.querySelector('#faultTrigger').addEventListener('click',startFaultFlow);
+  document.querySelectorAll('[data-fault-stage]').forEach(b=>b.addEventListener('click',()=>{clearBatteryFlow();clearMaintenanceFlow();clearTimeout(lowBatteryTimer);s.lowBatteryFlow=false;s.lowBatteryStage='';updateLowBatteryNodes();clearWakeTimers();s.wakeFlow=false;s.wakeStage='';updateWakeNodes();s.powerOffSequence=false;clearSystemFlow();setFaultStage(b.dataset.faultStage)}));
+  function scheduleSelection(kind){
+    clearTimeout(selectionTimer);
+    selectionTimer=setTimeout(()=>{
+      if(kind==='heat'&&s.page==='heat-settings'){s.heat=1;s.heatPaused=false;s.heatingElapsed=0;s.page='heating';render();scheduleHeatPeek()}
+      if(kind==='red'&&s.page==='red-settings'){
+        s.red=1;
+        if(s.redElapsed>=s.redMinutes*60){s.redElapsed=s.redMinutes*60;s.red=0;s.page='idle';render();return}
+        s.page='red';render();startRedElapsed();
+      }
+    },3000);
+  }
+  const flowStatus=document.querySelector('#flowStatus');
+  function setFlowStatus(message){flowStatus.textContent=message;flowStatus.classList.toggle('show',Boolean(message))}
+  function clearSystemFlow(){clearFaultFlow();clearTimeout(flowTimer);clearTimeout(bluetoothTimer);clearInterval(bluetoothBlinkTimer);clearInterval(pairingPulseTimer);flowTimer=bluetoothTimer=bluetoothBlinkTimer=pairingPulseTimer=0;s.flowType='';s.bluetoothStatus='connected';s.bluetoothVisible=true;setFlowStatus('')}
+  function finishSystemFlow(){s.page='idle';s.flowType='';s.bluetoothStatus=s.flowOutcome==='success'?'connected':'disconnected';s.bluetoothVisible=s.flowOutcome==='success';render();setFlowStatus(s.flowOutcome==='success'?'连接成功，已进入待机。':'连接超时，已进入未连接待机。')}
+  function startFirstBinding(){
+    setFlowStatus('正在进行首次蓝牙绑定…');s.bluetoothStatus='connecting';s.bluetoothVisible=true;s.page='pairing';pairingFrame=0;render();pairingPulseTimer=setInterval(()=>{pairingFrame=(pairingFrame+1)%3;drawOverlay()},320);
+    flowTimer=setTimeout(()=>{clearInterval(pairingPulseTimer);pairingPulseTimer=0;s.bluetoothStatus=s.flowOutcome==='success'?'connected':'disconnected';s.bluetoothVisible=s.flowOutcome==='success';s.page=s.flowOutcome==='success'?'done':'connectionFailed';render();setFlowStatus(s.flowOutcome==='success'?'绑定成功，正在返回待机…':'连接失败（模拟 30 秒超时），正在返回待机…');flowTimer=setTimeout(finishSystemFlow,1000)},4000)
+  }
+  function startDailyBluetooth(){
+    s.bluetoothStatus='connecting';s.bluetoothVisible=true;render();setFlowStatus('开机后仅蓝牙图标闪烁 30 秒；Lv3 与其余待机信息保持常亮。');
+    const started=Date.now();bluetoothBlinkTimer=setInterval(()=>{s.bluetoothVisible=!s.bluetoothVisible;drawOverlay();if(Date.now()-started>=30000){clearInterval(bluetoothBlinkTimer);bluetoothBlinkTimer=0;s.bluetoothStatus=s.flowOutcome==='success'?'connected':'disconnected';s.bluetoothVisible=s.flowOutcome==='success';render();s.flowType='';setFlowStatus(s.flowOutcome==='success'?'蓝牙连接成功，图标常亮。':'连接超时，待机页保持未连接状态。')}},500)
+  }
+  function runPowerFlow(type){
+    clearBatteryFlow();clearMaintenanceFlow();
+    clearTimeout(lowBatteryTimer);lowBatteryTimer=0;s.lowBatteryFlow=false;s.lowBatteryStage='';updateLowBatteryNodes();s.powerOffSequence=false;clearTimeout(selectionTimer);clearTimeout(restoreTimer);clearTimeout(heatPeekTimer);stopHeatPauseCycle();clearInterval(redTimer);clearWakeTimers();s.wakeFlow=false;updateWakeNodes();clearSystemFlow();
+    s.flowType=type;s.running=false;s.paused=false;s.runElapsed=0;s.heat=0;s.heatPaused=false;s.heatingElapsed=0;s.red=0;s.redElapsed=0;s.night=false;s.bluetoothStatus='connecting';s.bluetoothVisible=true;s.page='boot';s.power=true;stopMotion();render();setFlowStatus(type==='first'?'长按电源 2 秒 → Momcozy 开机动画 → 首次蓝牙绑定。':'长按电源 2 秒 → Momcozy 开机动画 → 蓝牙回连。')
+  }
+  document.querySelectorAll('.result-button[data-result]').forEach(button=>button.addEventListener('click',()=>{
+    s.flowOutcome=button.dataset.result;
+    document.querySelectorAll('.result-button[data-result]').forEach(option=>option.setAttribute('aria-pressed',String(option===button)));
+    if(!s.flowType)setFlowStatus(s.flowOutcome==='success'?'已选择连接成功分支。':'已选择连接失败分支。');
+  }));
+  document.querySelectorAll('.flow-trigger[data-flow]').forEach(button=>button.addEventListener('click',()=>runPowerFlow(button.dataset.flow)));
+  function scheduleHeatPeek(){clearTimeout(heatPeekTimer);if(s.heat&&s.running&&!s.heatPaused)heatPeekTimer=setTimeout(()=>{if(s.heat&&s.running&&!s.heatPaused&&s.page==='heating'){s.page='idle';render()}},HEAT_PEEK_MS)}
+  function startRedElapsed(){clearInterval(redTimer);redTimer=setInterval(()=>{if(s.page!=='red'){clearInterval(redTimer);return}s.redElapsed++;if(s.redElapsed>=s.redMinutes*60){s.redElapsed=s.redMinutes*60;s.red=0;s.page='idle';clearInterval(redTimer)}render()},1000)}
+  function transientPage(page){
+    clearTimeout(restoreTimer);
+    if(!['mode','level'].includes(s.page))transientReturnPage=s.page;
+    if(page==='level'&&s.running&&s.paused&&s.heat&&s.heatPaused)stopHeatPauseCycle();
+    s.page=page;render();
+    if(['mode','level'].includes(page))restoreTimer=setTimeout(()=>{
+      s.page=transientReturnPage;
+      if(s.running&&s.paused&&s.heat&&s.heatPaused)startHeatPauseCycle();
+      render();
+    },3000)
+  }
+  function beginPower(){clearTimeout(selectionTimer);clearTimeout(restoreTimer);clearTimeout(heatPeekTimer);stopHeatPauseCycle();s.power=true;s.running=false;s.paused=false;s.heat=0;s.heatPaused=false;s.heatingElapsed=0;s.red=0;s.page='boot';stopMotion();render()}
+  function togglePower(){if(!s.power){beginPower();return}clearTimeout(selectionTimer);clearTimeout(restoreTimer);clearTimeout(heatPeekTimer);stopHeatPauseCycle();clearInterval(redTimer);heatPauseScreen=false;transientReturnPage='idle';s.power=false;s.running=false;s.paused=false;s.runElapsed=0;s.heat=0;s.heatPaused=false;s.heatingElapsed=0;s.red=0;s.redElapsed=0;s.night=false;s.page='off';stopMotion();render()}
+  function startPowerOffSequence(){
+    clearBatteryFlow();clearMaintenanceFlow();
+    if(/^ota/i.test(s.page))return;
+    clearTimeout(lowBatteryTimer);lowBatteryTimer=0;s.lowBatteryFlow=false;s.lowBatteryStage='';updateLowBatteryNodes();
+    clearTimeout(selectionTimer);clearTimeout(restoreTimer);clearTimeout(heatPeekTimer);stopHeatPauseCycle();clearInterval(redTimer);clearWakeTimers();clearSystemFlow();
+    s.wakeFlow=false;s.powerOffSequence=true;s.wakeStage='shutdown';s.shutdownProgress=0;s.power=true;s.running=false;s.paused=false;s.runElapsed=0;s.heat=0;s.heatPaused=false;s.heatingElapsed=0;s.red=0;s.redElapsed=0;s.night=false;s.page='powerOff';heatPauseScreen=false;pauseBlink=true;updateWakeNodes();stopMotion();render();setFlowStatus('静默关机：进度环填满后显示 Momcozy Logo 并熄屏。');
+    animateShutdownRing(()=>{s.wakeStage='logo';s.page='off';render();wakeLogoTimer=setTimeout(()=>{s.powerOffSequence=false;s.wakeStage='off';s.power=false;s.page='off';s.shutdownProgress=0;render();setFlowStatus('设备已关机。')},1400)});
+  }
+  function powerShort(){
+    if(!s.power)return;
+    if(s.running&&s.paused){
+      // The power key resumes pumping and heating together from the combined pause.
+      s.paused=false;s.heatPaused=false;stopHeatPauseCycle();pauseBlink=true;
+      s.page='idle';render();if(s.heat)scheduleHeatPeek();return;
+    }
+    if(s.running&&s.heat){
+      s.paused=true;s.heatPaused=true;pauseBlink=true;s.page='heating';
+      clearTimeout(heatPeekTimer);startHeatPauseCycle();render();return;
+    }
+    if(s.page==='heating'){
+      // On the heating detail page, power controls heating only. Pumping keeps running.
+      s.heatPaused=!s.heatPaused;
+      if(s.running&&s.paused){if(s.heatPaused)startHeatPauseCycle();else stopHeatPauseCycle()}
+      else if(!s.heatPaused){stopHeatPauseCycle();if(s.running)scheduleHeatPeek()}
+      render();return;
+    }
+    if(!s.running){s.running=true;s.paused=false;s.runElapsed=0;pauseBlink=true;s.page='idle';render();return}
+    s.paused=!s.paused;pauseBlink=true;
+    if(s.paused&&s.heat){s.heatPaused=true;s.page='heating';startHeatPauseCycle()}
+    else{stopHeatPauseCycle();s.heatPaused=false;s.page='idle';if(s.heat)scheduleHeatPeek()}
+    render();
+  }
+  function powerDouble(){
+    if(!s.power)return;
+    clearTimeout(selectionTimer);clearTimeout(restoreTimer);clearTimeout(heatPeekTimer);stopHeatPauseCycle();clearInterval(redTimer);
+    transientReturnPage='idle';heatPauseScreen=false;pauseBlink=true;pauseBlinkNextAt=0;
+    s.running=false;s.paused=false;s.runElapsed=0;s.heat=0;s.heatPaused=false;s.heatingElapsed=0;s.red=0;s.redElapsed=0;s.page='idle';render();
+  }
+  function adjust(delta){
+    if(!s.power)return;
+    if(['red','red-settings'].includes(s.page)||s.red){s.redMinutes=Math.max(5,Math.min(10,s.redMinutes+delta*5));s.red=1;s.page='red-settings';clearInterval(redTimer);render();scheduleSelection('red');return}
+    if(s.running&&s.paused){s.level=Math.max(1,Math.min(15,s.level+delta));transientPage('level');return}
+    if(['heating','heat-settings'].includes(s.page)){s.heatTemp=Math.max(36,Math.min(41,s.heatTemp+delta));s.page='heating';render();if(s.heat&&!s.heatPaused)scheduleHeatPeek();return}
+    if(s.running){s.level=Math.max(1,Math.min(15,s.level+delta));transientPage('level');return}
+    if(s.paused){s.level=Math.max(1,Math.min(15,s.level+delta));transientPage('level');return}
+    if(s.heat){s.heatTemp=Math.max(36,Math.min(41,s.heatTemp+delta));s.heat=0;s.heatPaused=false;s.page='heat-settings';render();scheduleSelection('heat');return}
+    s.level=Math.max(1,Math.min(15,s.level+delta));transientPage('level');
+  }
+  function modeShort(){if(!s.power)return;s.mode=(s.mode+1)%modes.length;transientPage('mode')}
+  function heatShort(){
+    if(!s.power)return;clearInterval(redTimer);s.red=0;
+    if(s.heat){
+      if(s.heatPaused){s.heatPaused=false;stopHeatPauseCycle();s.page='heating';render();if(s.running)scheduleHeatPeek();return}
+      if(s.page!=='heating'){s.page='heating';render();scheduleHeatPeek()}
+      return;
+    }
+    clearTimeout(selectionTimer);clearTimeout(heatPeekTimer);s.heat=1;s.heatPaused=false;s.heatingElapsed=0;s.page='heating';render();
+    if(s.running&&!s.paused)scheduleHeatPeek();
+  }
+  function heatDouble(){clearTimeout(selectionTimer);clearTimeout(heatPeekTimer);stopHeatPauseCycle();s.heat=0;s.heatPaused=false;s.page='idle';render()}
+  function redShort(){if(!s.power)return;clearTimeout(selectionTimer);clearTimeout(heatPeekTimer);stopHeatPauseCycle();s.heat=0;s.heatPaused=false;clearInterval(redTimer);if(!s.red)s.redElapsed=0;s.red=1;s.page='red-settings';render();scheduleSelection('red')}
+  function redDouble(){clearTimeout(selectionTimer);clearInterval(redTimer);stopHeatPauseCycle();s.red=0;s.page='idle';render()}
+  function longAction(k){
+    if(s.faultFlow){if(k==='power'&&s.faultStage!=='shutdown')startPowerOffSequence();return}
+    if(s.batteryFlow){if(s.batteryFlow==='reminder'&&s.batteryStage==='returned')clearBatteryFlow();else{if(k==='power'&&s.batteryFlow==='charging'&&s.batteryStage==='full')setBatteryStage('charging','shutdown');return}}
+    if(s.maintenanceFlow&&s.maintenanceStage!=='returned'||s.lowBatteryFlow&&s.lowBatteryStage!=='off')return;
+    if(s.maintenanceFlow)clearMaintenanceFlow();
+    if(k==='power'){if(/^ota/i.test(s.page))return;if(s.lowBatteryFlow){s.lowBatteryFlow=false;s.lowBatteryStage='';updateLowBatteryNodes()}if(!s.power){beginPower();return}startPowerOffSequence();return}
+    if(s.powerOffSequence)return;
+    if(wakeFlowKey())return;
+    if(k==='mode'){if(s.power){s.night=!s.night;render();setFlowStatus(s.night?'夜灯已开启：上部透明罩柔和内发光。':'夜灯已关闭。')}return}
+    if(k==='plus'){if(s.power){clearTimeout(restoreTimer);s.page='pairing';render();restoreTimer=setTimeout(()=>{s.page='idle';render()},4000)}return}
+    if(k==='minus'){if(!s.power)return;s.running=false;s.paused=false;s.level=3;s.heat=0;s.red=0;s.mode=0;s.page='reset';render();clearTimeout(restoreTimer);restoreTimer=setTimeout(()=>{s.page='idle';render()},3000)}
+  }
+  function shortAction(k){if(s.faultFlow){if(k==='power'&&s.faultStage==='paused')setFaultStage('resumed');return}if(s.batteryFlow){if(s.batteryFlow==='reminder'&&s.batteryStage==='returned')clearBatteryFlow();else{if(k==='power'&&s.batteryFlow==='charging'&&s.batteryStage==='full')setBatteryStage('charging','shutdown');return}}if(s.maintenanceFlow&&s.maintenanceStage!=='returned'||s.lowBatteryFlow||s.powerOffSequence||wakeFlowKey())return;if(s.maintenanceFlow)clearMaintenanceFlow();if(k==='power')powerShort();else if(k==='plus')adjust(1);else if(k==='minus')adjust(-1);else if(k==='mode')modeShort();else if(k==='heat')heatShort();else if(k==='red')redShort()}
+  function doubleAction(k){if(s.faultFlow)return;if(s.batteryFlow){if(s.batteryFlow==='reminder'&&s.batteryStage==='returned')clearBatteryFlow();else return}if(s.maintenanceFlow&&s.maintenanceStage!=='returned')return;if(s.maintenanceFlow)clearMaintenanceFlow();if(k==='power')powerDouble();if(k==='heat')heatDouble();if(k==='red')redDouble()}
+  buttons.forEach(btn=>{
+    const k=btn.dataset.key;let downAt=0,holdFrame=0;
+    function updateHoldProgress(){
+      if(!downAt||!longPressMs[k])return;
+      const progress=Math.min((Date.now()-downAt)/longPressMs[k],1);
+      btn.style.setProperty('--hold-progress',`${progress*100}%`);
+      if(progress<1)holdFrame=requestAnimationFrame(updateHoldProgress);
+    }
+    function setPointerPoint(e){const rect=btn.getBoundingClientRect();btn.style.setProperty('--tap-x',`${((e.clientX-rect.left)/rect.width)*100}%`);btn.style.setProperty('--tap-y',`${((e.clientY-rect.top)/rect.height)*100}%`)}
+    btn.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')setPointerPoint(e)});
+    btn.addEventListener('pointerdown',e=>{e.preventDefault();setPointerPoint(e);downAt=Date.now();btn.classList.add('pressing');if(longPressMs[k]){btn.classList.add('holding');btn.classList.remove('hold-done');btn.style.setProperty('--hold-progress','0%');updateHoldProgress()}btn.setPointerCapture?.(e.pointerId)});
+    btn.addEventListener('pointerup',()=>{
+      btn.classList.remove('pressing');if(!downAt)return;const elapsed=Date.now()-downAt;downAt=0;cancelAnimationFrame(holdFrame);
+      const completedLong=Boolean(longPressMs[k]&&elapsed>=longPressMs[k]);
+      btn.classList.remove('holding');btn.style.removeProperty('--hold-progress');
+      if(completedLong){btn.classList.add('hold-done');setTimeout(()=>btn.classList.remove('hold-done'),430)}
+      else{btn.classList.remove('tapped');void btn.offsetWidth;btn.classList.add('tapped');setTimeout(()=>btn.classList.remove('tapped'),460)}
+      if(longPressMs[k]&&elapsed>=longPressMs[k]){longAction(k);return}
+      if(['power','heat','red'].includes(k)){const now=Date.now(),last=lastTap.get(k)||0;if(now-last<=doubleClickMs){lastTap.delete(k);doubleAction(k)}else{lastTap.set(k,now);shortAction(k)}}else shortAction(k);
+    });
+    btn.addEventListener('pointercancel',()=>{downAt=0;cancelAnimationFrame(holdFrame);btn.classList.remove('pressing','holding');btn.style.removeProperty('--hold-progress')});
+    btn.addEventListener('contextmenu',e=>e.preventDefault());
+  });
+  window.addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='Space'){e.preventDefault();powerShort()}if(e.key==='ArrowUp')adjust(1);if(e.key==='ArrowDown')adjust(-1)});
+  setInterval(()=>{
+    if(s.running&&!s.paused){s.runElapsed++;if(s.page==='idle')drawOverlay()}
+    if(s.heat&&!s.heatPaused){s.heatingElapsed++;if(s.heatingElapsed>=HEAT_DURATION_SEC){s.heat=0;s.heatPaused=false;clearTimeout(heatPeekTimer);if(s.page==='heating')s.page='idle';render()}}
+  },1000);
+  function animatePauseBlink(now){
+    if((pauseViewVisible()&&s.page!=='level')||(s.faultFlow&&s.faultStage==='paused')){
+      if(!pauseBlinkNextAt){pauseBlink=true;pauseBlinkNextAt=now+520}
+      else if(now>=pauseBlinkNextAt){const steps=Math.floor((now-pauseBlinkNextAt)/520)+1;if(steps%2)pauseBlink=!pauseBlink;pauseBlinkNextAt+=steps*520;if(s.faultFlow)drawOverlay();else drawPauseBlink()}
+    }else{pauseBlink=true;pauseBlinkNextAt=0}
+    requestAnimationFrame(animatePauseBlink);
+  }
+  requestAnimationFrame(animatePauseBlink);
+  setInterval(updateWaitProgress,1000);updateWaitProgress();
+  render();
+  if(document.fonts?.load)document.fonts.load('600 28px "Aeonik Soft Pro"').then(()=>drawOverlay());
+  else if(document.fonts?.ready)document.fonts.ready.then(()=>drawOverlay());
+})();
+</script>
+</body>
+</html>
