@@ -851,7 +851,12 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
   function adjust(delta){
     if(!s.power)return;
     if(['red','red-settings'].includes(s.page)){s.redMinutes=Math.max(5,Math.min(10,s.redMinutes+delta*5));s.red=1;s.page='red-settings';clearTimeout(redPeekTimer);render();scheduleSelection('red');return}
-    if(s.running&&s.paused){s.level=Math.max(1,Math.min(15,s.level+delta));transientPage('level');return}
+    if(s.running&&s.paused){
+      if(s.page==='heating'&&s.heat&&s.heatPaused&&heatPauseScreen){
+        s.heatTemp=Math.max(36,Math.min(41,s.heatTemp+delta));render();return;
+      }
+      s.level=Math.max(1,Math.min(15,s.level+delta));transientPage('level');return;
+    }
     if(['heating','heat-settings'].includes(s.page)){s.heatTemp=Math.max(36,Math.min(41,s.heatTemp+delta));s.page='heating';render();if(s.heat&&!s.heatPaused)scheduleHeatPeek();return}
     if(s.running){s.level=Math.max(1,Math.min(15,s.level+delta));transientPage('level');return}
     if(s.paused){s.level=Math.max(1,Math.min(15,s.level+delta));transientPage('level');return}
