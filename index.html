@@ -20,7 +20,6 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
 @media(prefers-reduced-motion:reduce){.nightlight-glow{transition:none}}
 .screen{position:absolute;z-index:2;left:50%;top:calc(53.3% - 10px + var(--ui-shift-y));width:13.22175%;height:12.64375%;transform:translate(-50%,-50%);object-fit:fill;mix-blend-mode:screen;pointer-events:none;image-rendering:auto}
 .screen.hidden{opacity:0}
-.screen.program-icon-only{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 82%,22% 82%,22% 48%,0 48%)}
 .motion{position:absolute;z-index:3;left:50%;top:calc(53.3% - 10px + var(--ui-shift-y));width:13.22175%;height:12.64375%;transform:translate(-50%,-50%);object-fit:contain;object-position:center bottom;mix-blend-mode:screen;pointer-events:none;image-rendering:pixelated;display:none}
 .motion.heating-animation{top:calc(55.65% - 10px + var(--ui-shift-y));width:12.163%;height:7.948%}
 .motion.red-animation{top:calc(55.92% - 10px + var(--ui-shift-y));width:10.578%;height:7.406%}
@@ -301,12 +300,6 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
   </div>
   <div class="flow-actions">
     <div class="flow-card timeline-card">
-      <div class="flow-card-head"><span class="flow-card-title">红光无法开启</span></div>
-      <button class="flow-trigger" id="redUnavailableTrigger" aria-label="预览红光禁用状态">
-        <span class="flow-trigger-copy"><span class="flow-trigger-title">条件不满足 · 禁用提示 3 秒后返回待机</span></span><span class="flow-trigger-arrow" aria-hidden="true">预览</span>
-      </button>
-    </div>
-    <div class="flow-card timeline-card">
       <div class="flow-card-head"><span class="flow-card-title">首次绑定开机</span><div><span class="flow-card-label">模拟绑定结果</span><span class="result-picker" role="group" aria-label="首次绑定的蓝牙连接结果"><button class="result-button" data-result="success" aria-pressed="true">成功</button><button class="result-button" data-result="failure" aria-pressed="false">失败</button></span></div></div>
       <button class="flow-trigger" data-flow="first" aria-label="预览首次绑定开机流程">
         <span class="flow-trigger-copy"><span class="flow-trigger-title">开机动画 · 蓝牙配对 · 进入待机</span></span><span class="flow-trigger-arrow" aria-hidden="true">预览</span>
@@ -426,9 +419,9 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
   </div>
   <div class="flow-actions flow-actions-tail">
     <div class="flow-card timeline-card">
-      <div class="flow-card-head"><span class="flow-card-title">Program 模式</span></div>
-      <button class="flow-trigger" id="programTrigger" aria-label="预览 Program 模式">
-        <span class="flow-trigger-copy"><span class="flow-trigger-title">星形模式 · 运行波形暂用 Mixed</span></span><span class="flow-trigger-arrow" aria-hidden="true">预览</span>
+      <div class="flow-card-head"><span class="flow-card-title">红光无法开启</span></div>
+      <button class="flow-trigger" id="redUnavailableTrigger" aria-label="预览红光禁用状态">
+        <span class="flow-trigger-copy"><span class="flow-trigger-title">条件不满足 · 禁用提示 3 秒后返回待机</span></span><span class="flow-trigger-arrow" aria-hidden="true">预览</span>
       </button>
     </div>
   </div>
@@ -447,16 +440,14 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
   ctx.scale(3,3);
   const pairingBluetooth=new Image();
   const standbyBluetooth=new Image();
-  const programIcon=new Image();
   const redUnavailableImage=new Image();
   screen.addEventListener('load',()=>{screen.classList.remove('hidden');overlay.classList.remove('hidden');drawOverlay()});
   screen.addEventListener('error',()=>{screen.classList.remove('hidden');overlay.classList.remove('hidden');drawOverlay()});
   const buttons=[...document.querySelectorAll('.key')];
-  const s={power:false,running:false,paused:false,mode:0,programMode:false,level:3,heat:0,heatPaused:false,heatingElapsed:0,heatTemp:36,red:0,redMinutes:5,redElapsed:0,runElapsed:0,night:false,batteryLow:false,bluetoothStatus:'connected',bluetoothVisible:true,flowType:'',flowOutcome:'success',wakeFlow:false,powerOffSequence:false,lowBatteryFlow:false,lowBatteryStage:'',batteryFlow:'',batteryStage:'',batteryBlinkVisible:true,wakeStage:'',maintenanceFlow:'',maintenanceStage:'',otaProgress:0,faultFlow:false,faultStage:'',shutdownProgress:0,page:'off'};
+  const s={power:false,running:false,paused:false,mode:0,level:3,heat:0,heatPaused:false,heatingElapsed:0,heatTemp:36,red:0,redMinutes:5,redElapsed:0,runElapsed:0,night:false,batteryLow:false,bluetoothStatus:'connected',bluetoothVisible:true,flowType:'',flowOutcome:'success',wakeFlow:false,powerOffSequence:false,lowBatteryFlow:false,lowBatteryStage:'',batteryFlow:'',batteryStage:'',batteryBlinkVisible:true,wakeStage:'',maintenanceFlow:'',maintenanceStage:'',otaProgress:0,faultFlow:false,faultStage:'',shutdownProgress:0,page:'off'};
   const maintenanceOutcomes={ota:'success',factory:'success'};
   pairingBluetooth.onload=()=>{if(s.page==='pairing')drawOverlay()};pairingBluetooth.src=asset('assets/icons/w2-physical/bluetooth-display.svg');
   standbyBluetooth.onload=()=>{if(s.page==='idle'&&s.bluetoothStatus==='connecting'&&s.bluetoothVisible)drawOverlay()};standbyBluetooth.src=asset('assets/icons/w2-physical/bluetooth-standby.svg');
-  programIcon.onload=()=>{if(s.programMode)drawOverlay()};programIcon.src=asset('assets/ui/program.png');
   redUnavailableImage.onload=()=>{if(s.page==='red-unavailable')drawOverlay()};redUnavailableImage.src='data:image/png;base64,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';
   const modes=['stimulation','mixed','expression'];
   const doubleClickMs=360;
@@ -537,10 +528,6 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
     if(pauseBlink){ctx.font='600 24px \"Aeonik Soft Pro\",Arial,sans-serif';ctx.fillText(fmtTime(s.runElapsed),63,57)}
     ctx.textAlign='left';
   }
-  function drawProgramIcon(){
-    // Reuse the exact Figma star in the Program mode card, scaled for the status slot.
-    if(programIcon.complete&&programIcon.naturalWidth)ctx.drawImage(programIcon,36,10,28,28,1.5,35.5,18,18);
-  }
   function drawRedUnavailable(){
     if(redUnavailableImage.complete&&redUnavailableImage.naturalWidth)ctx.drawImage(redUnavailableImage,0,0,100,70);
   }
@@ -613,7 +600,6 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
     }else if(s.page==='heating'){
       ctx.font='600 26px \"Aeonik Soft Pro\",Arial,sans-serif';ctx.fillText(`${s.heatTemp}°`,36,24);
     }
-    if(s.programMode&&s.power&&!s.batteryFlow&&!s.maintenanceFlow&&!s.wakeFlow&&!s.lowBatteryFlow&&!s.faultFlow&&!s.powerOffSequence&&((s.page==='idle'&&!s.running)||pauseViewVisible()))drawProgramIcon();
   }
   function baseScreen(){
     if(s.faultFlow){if(s.faultStage==='running'||s.faultStage==='resumed')return 'runBase';if(s.faultStage==='fault'||s.faultStage==='faultAgain')return 'figma/fault-u32';if(s.faultStage==='paused')return 'figma/fault-paused';if(s.faultStage==='logo')return 'off';if(s.faultStage==='returned')return 'standby-stimulation';return 'modeBlank'}
@@ -642,7 +628,7 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
     if(s.page==='boot')return 'modeBlank';
     if(s.page==='red-unavailable')return 'modeBlank';
     if(s.page==='level')return 'levelDynamic';
-    if(s.page==='mode')return s.programMode?'program':`mode-card-${modes[s.mode]}`;
+    if(s.page==='mode')return `mode-card-${modes[s.mode]}`;
     if(s.page==='heat-settings')return 'heatSettings';
     if(s.running&&s.paused&&s.heat&&s.heatPaused)return heatPauseScreen?'heatingPauseDynamic':`idle-pause-${modes[s.mode]}-dynamic`;
     if(s.heat&&s.heatPaused)return 'heatingPauseDynamic';
@@ -667,12 +653,11 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
     else if(key==='runDynamic')visualKey='runBase';
     else if(key==='heatingPauseDynamic'||(key==='heating'&&s.heatPaused))visualKey='heatingPauseDynamic';
     else if(key==='heatSettings'||key==='heating')visualKey='heatSettingsDynamic';
-    screen.classList.toggle('program-icon-only',s.programMode&&(isStandby||key.startsWith('idle-pause-')));
     const nextScreenSrc=asset(`assets/ui/${visualKey}.png`);
     if(screen.getAttribute('src')!==nextScreenSrc){screen.classList.add('hidden');overlay.classList.add('hidden');screen.src=nextScreenSrc}
     else if(screen.complete&&screen.naturalWidth){screen.classList.remove('hidden');overlay.classList.remove('hidden');drawOverlay()}
     else{screen.classList.add('hidden');overlay.classList.add('hidden')}
-    const sequence=s.faultFlow&&['running','resumed'].includes(s.faultStage)?modes[s.mode]:(s.page==='boot'?'boot':(s.page==='heating'&&!s.heatPaused?'heating':s.page==='red'?'red':(s.running&&!s.paused&&s.page==='idle'?(s.programMode?'mixed':modes[s.mode]):'')));
+    const sequence=s.faultFlow&&['running','resumed'].includes(s.faultStage)?modes[s.mode]:(s.page==='boot'?'boot':(s.page==='heating'&&!s.heatPaused?'heating':s.page==='red'?'red':(s.running&&!s.paused&&s.page==='idle'?modes[s.mode]:'')));
     if(sequence){if(activeSequence!==sequence)playSequence(sequence,sequence!=='boot')}
     else stopMotion();
   }
@@ -777,7 +762,7 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
   function runPowerFlow(type){
     clearBatteryFlow();clearMaintenanceFlow();
     clearTimeout(lowBatteryTimer);lowBatteryTimer=0;s.lowBatteryFlow=false;s.lowBatteryStage='';updateLowBatteryNodes();s.powerOffSequence=false;clearTimeout(selectionTimer);clearTimeout(restoreTimer);clearTimeout(heatPeekTimer);stopHeatPauseCycle();clearInterval(redTimer);clearWakeTimers();s.wakeFlow=false;updateWakeNodes();clearSystemFlow();
-    s.flowType=type;s.running=false;s.paused=false;s.programMode=false;s.mode=0;s.runElapsed=0;s.heat=0;s.heatPaused=false;s.heatingElapsed=0;s.red=0;s.redElapsed=0;s.night=false;s.bluetoothStatus='connecting';s.bluetoothVisible=true;s.page='boot';s.power=true;stopMotion();render();setFlowStatus(type==='first'?'长按电源 2 秒 → Momcozy 开机动画 → 首次蓝牙绑定。':'长按电源 2 秒 → Momcozy 开机动画 → 蓝牙回连。')
+    s.flowType=type;s.running=false;s.paused=false;s.mode=0;s.runElapsed=0;s.heat=0;s.heatPaused=false;s.heatingElapsed=0;s.red=0;s.redElapsed=0;s.night=false;s.bluetoothStatus='connecting';s.bluetoothVisible=true;s.page='boot';s.power=true;stopMotion();render();setFlowStatus(type==='first'?'长按电源 2 秒 → Momcozy 开机动画 → 首次蓝牙绑定。':'长按电源 2 秒 → Momcozy 开机动画 → 蓝牙回连。')
   }
   document.querySelectorAll('.result-button[data-result]').forEach(button=>button.addEventListener('click',()=>{
     s.flowOutcome=button.dataset.result;
@@ -806,7 +791,7 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
       render();
     },3000)
   }
-  function beginPower(){clearTimeout(selectionTimer);clearTimeout(restoreTimer);clearTimeout(heatPeekTimer);clearTimeout(redPeekTimer);clearInterval(redTimer);redTimer=0;stopHeatPauseCycle();s.power=true;s.running=false;s.paused=false;s.programMode=false;s.mode=0;s.heat=0;s.heatPaused=false;s.heatingElapsed=0;s.red=0;s.redElapsed=0;s.page='boot';stopMotion();render()}
+  function beginPower(){clearTimeout(selectionTimer);clearTimeout(restoreTimer);clearTimeout(heatPeekTimer);clearTimeout(redPeekTimer);clearInterval(redTimer);redTimer=0;stopHeatPauseCycle();s.power=true;s.running=false;s.paused=false;s.mode=0;s.heat=0;s.heatPaused=false;s.heatingElapsed=0;s.red=0;s.redElapsed=0;s.page='boot';stopMotion();render()}
   function togglePower(){if(!s.power){beginPower();return}clearTimeout(selectionTimer);clearTimeout(restoreTimer);clearTimeout(heatPeekTimer);stopHeatPauseCycle();clearInterval(redTimer);heatPauseScreen=false;transientReturnPage='idle';s.power=false;s.running=false;s.paused=false;s.runElapsed=0;s.heat=0;s.heatPaused=false;s.heatingElapsed=0;s.red=0;s.redElapsed=0;s.night=false;s.page='off';stopMotion();render()}
   function startPowerOffSequence(){
     clearBatteryFlow();clearMaintenanceFlow();
@@ -862,13 +847,7 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
     if(s.paused){s.level=Math.max(1,Math.min(15,s.level+delta));transientPage('level');return}
     s.level=Math.max(1,Math.min(15,s.level+delta));transientPage('level');
   }
-  function modeShort(){if(!s.power)return;s.programMode=false;s.mode=(s.mode+1)%modes.length;transientPage('mode')}
-  document.querySelector('#programTrigger').addEventListener('click',()=>{
-    if(!s.power){s.power=true;s.running=false;s.paused=false;s.page='idle'}
-    clearTimeout(selectionTimer);clearTimeout(restoreTimer);s.programMode=true;s.mode=0;
-    transientPage('mode');
-    setFlowStatus('Program 模式已选中；星形状态按交互稿显示，运行波形暂用 Mixed。');
-  });
+  function modeShort(){if(!s.power)return;s.mode=(s.mode+1)%modes.length;transientPage('mode')}
   document.querySelector('#redUnavailableTrigger').addEventListener('click',()=>{
     clearTimeout(selectionTimer);clearTimeout(restoreTimer);clearTimeout(heatPeekTimer);clearTimeout(redPeekTimer);
     clearInterval(redTimer);redTimer=0;stopHeatPauseCycle();s.power=true;s.running=false;s.paused=false;
@@ -899,7 +878,7 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
     if(wakeFlowKey())return;
     if(k==='mode'){if(s.power){s.night=!s.night;render();setFlowStatus(s.night?'夜灯已开启：上部透明罩柔和内发光。':'夜灯已关闭。')}return}
     if(k==='plus'){if(s.power){clearTimeout(restoreTimer);s.page='pairing';render();restoreTimer=setTimeout(()=>{s.page='idle';render()},4000)}return}
-    if(k==='minus'){if(!s.power)return;clearInterval(redTimer);redTimer=0;clearTimeout(redPeekTimer);s.running=false;s.paused=false;s.level=3;s.heat=0;s.red=0;s.programMode=false;s.mode=0;s.page='reset';render();clearTimeout(restoreTimer);restoreTimer=setTimeout(()=>{s.page='idle';render()},3000)}
+    if(k==='minus'){if(!s.power)return;clearInterval(redTimer);redTimer=0;clearTimeout(redPeekTimer);s.running=false;s.paused=false;s.level=3;s.heat=0;s.red=0;s.mode=0;s.page='reset';render();clearTimeout(restoreTimer);restoreTimer=setTimeout(()=>{s.page='idle';render()},3000)}
   }
   function shortAction(k){if(s.faultFlow){if(k==='power'&&s.faultStage==='paused')setFaultStage('resumed');return}if(s.batteryFlow){if(s.batteryFlow==='reminder'&&s.batteryStage==='returned')clearBatteryFlow();else{if(k==='power'&&s.batteryFlow==='charging'&&s.batteryStage==='full')setBatteryStage('charging','shutdown');return}}if(s.maintenanceFlow&&s.maintenanceStage!=='returned'||s.lowBatteryFlow||s.powerOffSequence||wakeFlowKey())return;if(s.maintenanceFlow)clearMaintenanceFlow();if(k==='power')powerShort();else if(k==='plus')adjust(1);else if(k==='minus')adjust(-1);else if(k==='mode')modeShort();else if(k==='heat')heatShort();else if(k==='red')redShort()}
   function doubleAction(k){if(s.faultFlow)return;if(s.batteryFlow){if(s.batteryFlow==='reminder'&&s.batteryStage==='returned')clearBatteryFlow();else return}if(s.maintenanceFlow&&s.maintenanceStage!=='returned')return;if(s.maintenanceFlow)clearMaintenanceFlow();if(k==='power')powerDouble();if(k==='heat')heatDouble();if(k==='red')redDouble()}
