@@ -15,7 +15,7 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
 .demo{position:relative;width:min(94vw,1600px);margin:18px auto;display:grid;grid-template-columns:minmax(320px,.5fr) minmax(0,1fr);grid-template-areas:"flows device" "flows guide";align-items:center;column-gap:clamp(16px,2vw,30px);row-gap:6px;user-select:none;-webkit-user-select:none}
 .device{grid-area:device;position:relative;width:min(100%,calc(74vh * 664 / 486));aspect-ratio:664/486;justify-self:center;--ui-shift-y:.541875%}
 .product{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
-.nightlight-glow{position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .6s ease-in-out}
+.nightlight-glow{position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .85s ease-in-out}
 .device.night-on .nightlight-glow{opacity:1}
 @media(prefers-reduced-motion:reduce){.nightlight-glow{transition:none}}
 .screen{position:absolute;z-index:2;left:50%;top:calc(53.3% - 10px + var(--ui-shift-y));width:13.22175%;height:12.64375%;transform:translate(-50%,-50%);object-fit:fill;mix-blend-mode:screen;pointer-events:none;image-rendering:auto}
@@ -252,24 +252,20 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
   <img class="product" src="references/w2-product-hq.webp" alt="Momcozy W2 产品正面" fetchpriority="high" decoding="async">
   <svg class="nightlight-glow" viewBox="0 0 2100 1538" preserveAspectRatio="none" aria-hidden="true">
     <defs>
-      <path id="night-dome-shape" d="M177 690 C191 598 212 524 259 450 C377 251 584 122 820 92 C969 71 1133 68 1285 96 C1535 141 1749 287 1852 480 C1891 552 1912 628 1923 691 C1718 562 1470 499 1224 486 C1192 418 1194 343 1137 284 C1087 233 997 231 943 280 C882 337 863 414 847 486 C587 503 352 562 177 690 Z"/>
-      <filter id="night-feather" x="-3%" y="-8%" width="106%" height="116%"><feGaussianBlur stdDeviation="12"/></filter>
-      <filter id="night-bloom" x="-25%" y="-50%" width="150%" height="200%"><feGaussianBlur stdDeviation="25"/></filter>
-      <filter id="night-line-soft" x="-15%" y="-100%" width="130%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
-      <mask id="night-dome-mask" x="0" y="0" width="2100" height="760" maskUnits="userSpaceOnUse"><use href="#night-dome-shape" fill="white" filter="url(#night-feather)"/></mask>
-      <radialGradient id="night-left" gradientUnits="userSpaceOnUse" cx="615" cy="482" r="665" gradientTransform="translate(0 176) scale(1 .64)"><stop offset="0" stop-color="#fff3d8" stop-opacity=".8"/><stop offset=".42" stop-color="#ffe8c5" stop-opacity=".49"/><stop offset="1" stop-color="#ffe0bd" stop-opacity="0"/></radialGradient>
-      <radialGradient id="night-right" gradientUnits="userSpaceOnUse" cx="1485" cy="482" r="665" gradientTransform="translate(0 176) scale(1 .64)"><stop offset="0" stop-color="#fff3d8" stop-opacity=".8"/><stop offset=".42" stop-color="#ffe8c5" stop-opacity=".49"/><stop offset="1" stop-color="#ffe0bd" stop-opacity="0"/></radialGradient>
-      <radialGradient id="night-crown" gradientUnits="userSpaceOnUse" cx="1050" cy="246" r="875" gradientTransform="translate(0 80) scale(1 .68)"><stop offset="0" stop-color="#fff9e9" stop-opacity=".42"/><stop offset=".62" stop-color="#ffeacf" stop-opacity=".22"/><stop offset="1" stop-color="#ffeacf" stop-opacity="0"/></radialGradient>
-      <linearGradient id="night-rim" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff9eb" stop-opacity=".15"/><stop offset=".5" stop-color="#fffdf0" stop-opacity=".78"/><stop offset="1" stop-color="#fff7dc" stop-opacity=".42"/></linearGradient>
+      <radialGradient id="night-dome-left" gradientUnits="userSpaceOnUse" cx="600" cy="375" r="380" gradientTransform="translate(0 169) scale(1 .55)"><stop offset="0" stop-color="#ffe7ca" stop-opacity=".58"/><stop offset=".55" stop-color="#fff0dc" stop-opacity=".32"/><stop offset="1" stop-color="#fff8f1" stop-opacity="0"/></radialGradient>
+      <radialGradient id="night-dome-right" gradientUnits="userSpaceOnUse" cx="1500" cy="375" r="380" gradientTransform="translate(0 169) scale(1 .55)"><stop offset="0" stop-color="#ffe7ca" stop-opacity=".58"/><stop offset=".55" stop-color="#fff0dc" stop-opacity=".32"/><stop offset="1" stop-color="#fff8f1" stop-opacity="0"/></radialGradient>
+      <radialGradient id="night-base" gradientUnits="userSpaceOnUse" cx="1050" cy="1152" r="720" gradientTransform="translate(0 633) scale(1 .45)"><stop offset="0" stop-color="#ffdfba" stop-opacity=".32"/><stop offset=".6" stop-color="#ffe9d0" stop-opacity=".18"/><stop offset="1" stop-color="#fff5e8" stop-opacity="0"/></radialGradient>
+      <filter id="night-seam-soft" x="-10%" y="-80%" width="120%" height="260%"><feGaussianBlur stdDeviation="13"/></filter>
+      <filter id="night-seam-fine" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
     </defs>
-    <g mask="url(#night-dome-mask)">
-      <rect x="125" y="65" width="1850" height="660" fill="url(#night-crown)"/>
-      <rect x="125" y="75" width="950" height="665" fill="url(#night-left)"/>
-      <rect x="1025" y="75" width="950" height="665" fill="url(#night-right)"/>
-    </g>
-    <path d="M192 610 C380 512 590 483 837 482 M1223 482 C1488 500 1716 538 1908 624" fill="none" stroke="#fff3d8" stroke-opacity=".62" stroke-width="54" stroke-linecap="round" filter="url(#night-bloom)"/>
-    <path d="M198 604 C399 508 600 486 838 482 M1223 482 C1488 498 1715 536 1906 620" fill="none" stroke="url(#night-rim)" stroke-width="15" stroke-linecap="round" filter="url(#night-line-soft)"/>
-    <path d="M250 575 C430 503 628 482 835 481 M1224 481 C1454 496 1664 523 1853 593" fill="none" stroke="#fffef2" stroke-opacity=".6" stroke-width="4" stroke-linecap="round" filter="url(#night-line-soft)"/>
+    <ellipse cx="600" cy="375" rx="380" ry="209" fill="url(#night-dome-left)"/>
+    <ellipse cx="1500" cy="375" rx="380" ry="209" fill="url(#night-dome-right)"/>
+    <path d="M285 585 C455 500 680 477 840 478 M1260 478 C1420 477 1645 500 1815 585" fill="none" stroke="#ffe7c3" stroke-opacity=".62" stroke-width="36" filter="url(#night-seam-soft)"/>
+    <path d="M320 574 C480 501 690 482 836 484 M1264 484 C1410 482 1620 501 1780 574" fill="none" stroke="#fff5df" stroke-opacity=".55" stroke-width="5" filter="url(#night-seam-fine)"/>
+    <path d="M935 565 C990 568 1110 568 1165 565" fill="none" stroke="#fff2d9" stroke-opacity=".52" stroke-width="28" filter="url(#night-seam-soft)"/>
+    <ellipse cx="1050" cy="1152" rx="720" ry="324" fill="url(#night-base)"/>
+    <path d="M390 1146 C560 1057 825 1018 1050 1018 C1275 1018 1540 1057 1710 1146" fill="none" stroke="#ffe6c5" stroke-opacity=".72" stroke-width="50" filter="url(#night-seam-soft)"/>
+    <path d="M425 1126 C585 1050 830 1027 1050 1027 C1270 1027 1515 1050 1675 1126" fill="none" stroke="#fff7e8" stroke-opacity=".55" stroke-width="7" filter="url(#night-seam-fine)"/>
   </svg>
   <img class="screen" id="screen" src="assets/ui/standby-expression.png" alt="W2 屏幕">
   <img class="motion" id="motion" alt="W2 屏幕动效">
