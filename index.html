@@ -20,6 +20,7 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
 @media(prefers-reduced-motion:reduce){.nightlight-glow{transition:none}}
 .screen{position:absolute;z-index:2;left:50%;top:calc(53.3% - 10px + var(--ui-shift-y));width:13.22175%;height:12.64375%;transform:translate(-50%,-50%);object-fit:fill;mix-blend-mode:screen;pointer-events:none;image-rendering:auto}
 .screen.hidden{opacity:0}
+.screen.program-icon-only{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 82%,22% 82%,22% 48%,0 48%)}
 .motion{position:absolute;z-index:3;left:50%;top:calc(53.3% - 10px + var(--ui-shift-y));width:13.22175%;height:12.64375%;transform:translate(-50%,-50%);object-fit:contain;object-position:center bottom;mix-blend-mode:screen;pointer-events:none;image-rendering:pixelated;display:none}
 .motion.heating-animation{top:calc(55.65% - 10px + var(--ui-shift-y));width:12.163%;height:7.948%}
 .motion.red-animation{top:calc(55.92% - 10px + var(--ui-shift-y));width:10.578%;height:7.406%}
@@ -251,19 +252,24 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
   <img class="product" src="references/w2-product-hq.webp" alt="Momcozy W2 产品正面" fetchpriority="high" decoding="async">
   <svg class="nightlight-glow" viewBox="0 0 2100 1538" preserveAspectRatio="none" aria-hidden="true">
     <defs>
-      <clipPath id="night-dome-clip"><path d="M177 690 C191 598 212 524 259 450 C377 251 584 122 820 92 C969 71 1133 68 1285 96 C1535 141 1749 287 1852 480 C1891 552 1912 628 1923 691 C1718 562 1470 499 1224 486 C1192 418 1194 343 1137 284 C1087 233 997 231 943 280 C882 337 863 414 847 486 C587 503 352 562 177 690 Z"/></clipPath>
-      <radialGradient id="night-inner" cx="50%" cy="54%" rx="61%" ry="69%"><stop offset="0" stop-color="#fffdf2" stop-opacity=".94"/><stop offset=".42" stop-color="#fff9e8" stop-opacity=".78"/><stop offset=".76" stop-color="#fff2db" stop-opacity=".38"/><stop offset="1" stop-color="#fff2dd" stop-opacity="0"/></radialGradient>
-      <radialGradient id="night-core" cx="50%" cy="70%" rx="46%" ry="37%"><stop offset="0" stop-color="#fffef1" stop-opacity=".78"/><stop offset=".56" stop-color="#fff9e8" stop-opacity=".43"/><stop offset="1" stop-color="#fff6e6" stop-opacity="0"/></radialGradient>
-      <linearGradient id="night-rim" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fffef7" stop-opacity="0"/><stop offset=".72" stop-color="#fffbed" stop-opacity=".35"/><stop offset="1" stop-color="#fff9e5" stop-opacity=".72"/></linearGradient>
-      <filter id="night-soft"><feGaussianBlur stdDeviation="22"/></filter>
-      <filter id="night-edge"><feGaussianBlur stdDeviation="6"/></filter>
+      <path id="night-dome-shape" d="M177 690 C191 598 212 524 259 450 C377 251 584 122 820 92 C969 71 1133 68 1285 96 C1535 141 1749 287 1852 480 C1891 552 1912 628 1923 691 C1718 562 1470 499 1224 486 C1192 418 1194 343 1137 284 C1087 233 997 231 943 280 C882 337 863 414 847 486 C587 503 352 562 177 690 Z"/>
+      <filter id="night-feather" x="-3%" y="-8%" width="106%" height="116%"><feGaussianBlur stdDeviation="12"/></filter>
+      <filter id="night-bloom" x="-25%" y="-50%" width="150%" height="200%"><feGaussianBlur stdDeviation="25"/></filter>
+      <filter id="night-line-soft" x="-15%" y="-100%" width="130%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+      <mask id="night-dome-mask" x="0" y="0" width="2100" height="760" maskUnits="userSpaceOnUse"><use href="#night-dome-shape" fill="white" filter="url(#night-feather)"/></mask>
+      <radialGradient id="night-left" gradientUnits="userSpaceOnUse" cx="615" cy="482" r="665" gradientTransform="translate(0 176) scale(1 .64)"><stop offset="0" stop-color="#fff3d8" stop-opacity=".8"/><stop offset=".42" stop-color="#ffe8c5" stop-opacity=".49"/><stop offset="1" stop-color="#ffe0bd" stop-opacity="0"/></radialGradient>
+      <radialGradient id="night-right" gradientUnits="userSpaceOnUse" cx="1485" cy="482" r="665" gradientTransform="translate(0 176) scale(1 .64)"><stop offset="0" stop-color="#fff3d8" stop-opacity=".8"/><stop offset=".42" stop-color="#ffe8c5" stop-opacity=".49"/><stop offset="1" stop-color="#ffe0bd" stop-opacity="0"/></radialGradient>
+      <radialGradient id="night-crown" gradientUnits="userSpaceOnUse" cx="1050" cy="246" r="875" gradientTransform="translate(0 80) scale(1 .68)"><stop offset="0" stop-color="#fff9e9" stop-opacity=".42"/><stop offset=".62" stop-color="#ffeacf" stop-opacity=".22"/><stop offset="1" stop-color="#ffeacf" stop-opacity="0"/></radialGradient>
+      <linearGradient id="night-rim" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff9eb" stop-opacity=".15"/><stop offset=".5" stop-color="#fffdf0" stop-opacity=".78"/><stop offset="1" stop-color="#fff7dc" stop-opacity=".42"/></linearGradient>
     </defs>
-    <g clip-path="url(#night-dome-clip)">
-      <path d="M160 714 C165 390 411 126 829 93 C1239 48 1675 129 1880 435 C1924 502 1951 602 1950 712 C1715 548 1485 501 1215 481 C1189 423 1193 341 1131 283 C1080 238 988 238 943 280 C875 341 862 414 838 483 C561 500 330 575 160 714 Z" fill="url(#night-inner)" filter="url(#night-soft)"/>
-      <path d="M160 714 C165 390 411 126 829 93 C1239 48 1675 129 1880 435 C1924 502 1951 602 1950 712 C1715 548 1485 501 1215 481 C1189 423 1193 341 1131 283 C1080 238 988 238 943 280 C875 341 862 414 838 483 C561 500 330 575 160 714 Z" fill="url(#night-core)" filter="url(#night-soft)"/>
-      <path d="M192 612 C393 505 593 486 837 482 M1223 483 C1491 497 1724 535 1914 630" fill="none" stroke="url(#night-rim)" stroke-width="30" stroke-linecap="round" filter="url(#night-edge)"/>
-      <path d="M321 375 C477 188 725 111 950 103 M1154 102 C1402 126 1619 234 1760 418" fill="none" stroke="#fffef8" stroke-opacity=".36" stroke-width="10" stroke-linecap="round" filter="url(#night-edge)"/>
+    <g mask="url(#night-dome-mask)">
+      <rect x="125" y="65" width="1850" height="660" fill="url(#night-crown)"/>
+      <rect x="125" y="75" width="950" height="665" fill="url(#night-left)"/>
+      <rect x="1025" y="75" width="950" height="665" fill="url(#night-right)"/>
     </g>
+    <path d="M192 610 C380 512 590 483 837 482 M1223 482 C1488 500 1716 538 1908 624" fill="none" stroke="#fff3d8" stroke-opacity=".62" stroke-width="54" stroke-linecap="round" filter="url(#night-bloom)"/>
+    <path d="M198 604 C399 508 600 486 838 482 M1223 482 C1488 498 1715 536 1906 620" fill="none" stroke="url(#night-rim)" stroke-width="15" stroke-linecap="round" filter="url(#night-line-soft)"/>
+    <path d="M250 575 C430 503 628 482 835 481 M1224 481 C1454 496 1664 523 1853 593" fill="none" stroke="#fffef2" stroke-opacity=".6" stroke-width="4" stroke-linecap="round" filter="url(#night-line-soft)"/>
   </svg>
   <img class="screen" id="screen" src="assets/ui/standby-expression.png" alt="W2 屏幕">
   <img class="motion" id="motion" alt="W2 屏幕动效">
@@ -293,6 +299,18 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
     <div class="system-flows-heading"><span class="system-flows-title">Momcozy-W2-交互流程展示</span><span class="system-flows-subtitle">非最终 UI/UX</span></div>
   </div>
   <div class="flow-actions">
+    <div class="flow-card timeline-card">
+      <div class="flow-card-head"><span class="flow-card-title">Program 模式</span></div>
+      <button class="flow-trigger" id="programTrigger" aria-label="预览 Program 模式">
+        <span class="flow-trigger-copy"><span class="flow-trigger-title">星形模式 · 运行波形暂用 Mixed</span></span><span class="flow-trigger-arrow" aria-hidden="true">预览</span>
+      </button>
+    </div>
+    <div class="flow-card timeline-card">
+      <div class="flow-card-head"><span class="flow-card-title">红光无法开启</span></div>
+      <button class="flow-trigger" id="redUnavailableTrigger" aria-label="预览红光禁用状态">
+        <span class="flow-trigger-copy"><span class="flow-trigger-title">条件不满足 · 禁用提示 3 秒后返回待机</span></span><span class="flow-trigger-arrow" aria-hidden="true">预览</span>
+      </button>
+    </div>
     <div class="flow-card timeline-card">
       <div class="flow-card-head"><span class="flow-card-title">首次绑定开机</span><div><span class="flow-card-label">模拟绑定结果</span><span class="result-picker" role="group" aria-label="首次绑定的蓝牙连接结果"><button class="result-button" data-result="success" aria-pressed="true">成功</button><button class="result-button" data-result="failure" aria-pressed="false">失败</button></span></div></div>
       <button class="flow-trigger" data-flow="first" aria-label="预览首次绑定开机流程">
@@ -429,7 +447,7 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
   screen.addEventListener('load',()=>{screen.classList.remove('hidden');overlay.classList.remove('hidden');drawOverlay()});
   screen.addEventListener('error',()=>{screen.classList.remove('hidden');overlay.classList.remove('hidden');drawOverlay()});
   const buttons=[...document.querySelectorAll('.key')];
-  const s={power:false,running:false,paused:false,mode:0,level:3,heat:0,heatPaused:false,heatingElapsed:0,heatTemp:36,red:0,redMinutes:5,redElapsed:0,runElapsed:0,night:false,batteryLow:false,bluetoothStatus:'connected',bluetoothVisible:true,flowType:'',flowOutcome:'success',wakeFlow:false,powerOffSequence:false,lowBatteryFlow:false,lowBatteryStage:'',batteryFlow:'',batteryStage:'',batteryBlinkVisible:true,wakeStage:'',maintenanceFlow:'',maintenanceStage:'',otaProgress:0,faultFlow:false,faultStage:'',shutdownProgress:0,page:'off'};
+  const s={power:false,running:false,paused:false,mode:0,programMode:false,level:3,heat:0,heatPaused:false,heatingElapsed:0,heatTemp:36,red:0,redMinutes:5,redElapsed:0,runElapsed:0,night:false,batteryLow:false,bluetoothStatus:'connected',bluetoothVisible:true,flowType:'',flowOutcome:'success',wakeFlow:false,powerOffSequence:false,lowBatteryFlow:false,lowBatteryStage:'',batteryFlow:'',batteryStage:'',batteryBlinkVisible:true,wakeStage:'',maintenanceFlow:'',maintenanceStage:'',otaProgress:0,faultFlow:false,faultStage:'',shutdownProgress:0,page:'off'};
   const maintenanceOutcomes={ota:'success',factory:'success'};
   pairingBluetooth.onload=()=>{if(s.page==='pairing')drawOverlay()};pairingBluetooth.src=asset('assets/icons/w2-physical/bluetooth-display.svg');
   standbyBluetooth.onload=()=>{if(s.page==='idle'&&s.bluetoothStatus==='connecting'&&s.bluetoothVisible)drawOverlay()};standbyBluetooth.src=asset('assets/icons/w2-physical/bluetooth-standby.svg');
@@ -437,8 +455,8 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
   const doubleClickMs=360;
   const longPressMs={power:2000,mode:2000,plus:5000,minus:5000};
   const lastTap=new Map();
-  let restoreTimer=0,frameTimer=0,selectionTimer=0,redTimer=0,heatPeekTimer=0,heatPauseTimer=0,flowTimer=0,bluetoothTimer=0,bluetoothBlinkTimer=0,pairingPulseTimer=0,pairingFrame=0,activeSequence='',pauseBlink=true,pauseBlinkNextAt=0,heatPauseScreen=false,transientReturnPage='idle',wakeIdleTimer=0,wakeShutdownTimer=0,wakeAnimFrame=0,wakeLogoTimer=0,wakeAnimationStart=0,lowBatteryTimer=0,batteryTimer=0,batteryBlinkTimer=0,maintenanceTimer=0,otaProgressTimer=0,faultTimer=0,wakeWaitStartedAt=0,faultWaitStartedAt=0;
-  const HEAT_DURATION_SEC=300,HEAT_PEEK_MS=10000;
+  let restoreTimer=0,frameTimer=0,selectionTimer=0,redTimer=0,redPeekTimer=0,heatPeekTimer=0,heatPauseTimer=0,flowTimer=0,bluetoothTimer=0,bluetoothBlinkTimer=0,pairingPulseTimer=0,pairingFrame=0,activeSequence='',pauseBlink=true,pauseBlinkNextAt=0,heatPauseScreen=false,transientReturnPage='idle',wakeIdleTimer=0,wakeShutdownTimer=0,wakeAnimFrame=0,wakeLogoTimer=0,wakeAnimationStart=0,lowBatteryTimer=0,batteryTimer=0,batteryBlinkTimer=0,maintenanceTimer=0,otaProgressTimer=0,faultTimer=0,wakeWaitStartedAt=0,faultWaitStartedAt=0;
+  const HEAT_DURATION_SEC=300,HEAT_PEEK_MS=10000,RED_PEEK_MS=10000;
   const frameSets={
     boot:Array.from({length:16},(_,i)=>`assets/frames/start/momcozy_boot_long_random_frame_${String(i+1).padStart(2,'0')}.png`),
     heating:Array.from({length:16},(_,i)=>`assets/frames/heating/frame_${String(i+1).padStart(2,'0')}.png`),
@@ -507,10 +525,25 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
     if('letterSpacing' in ctx)ctx.letterSpacing='0px';
   }
   function drawPauseBlink(){
-    // The pause page keeps its mode artwork static; only the time digits blink.
-    // Clear past the final digit's full glyph width so no right-edge stroke remains.
-    ctx.clearRect(20,25,80,35);ctx.fillStyle='#fff';ctx.textBaseline='alphabetic';ctx.textAlign='left';
-    if(pauseBlink){ctx.font='600 26px \"Aeonik Soft Pro\",Arial,sans-serif';ctx.fillText(fmtTime(s.runElapsed),25,57)}
+    // Keep the mode icon untouched and center the time in the remaining screen area.
+    ctx.clearRect(26,31,74,32);ctx.fillStyle='#fff';ctx.textBaseline='alphabetic';ctx.textAlign='center';
+    if(pauseBlink){ctx.font='600 24px \"Aeonik Soft Pro\",Arial,sans-serif';ctx.fillText(fmtTime(s.runElapsed),63,57)}
+    ctx.textAlign='left';
+  }
+  function drawProgramIcon(){
+    ctx.fillStyle='#fff';ctx.beginPath();
+    for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?4.2:9,x=10.5+Math.cos(a)*r,y=45+Math.sin(a)*r;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)}
+    ctx.closePath();ctx.fill();
+  }
+  function drawRedUnavailable(){
+    ctx.strokeStyle='#949494';ctx.lineWidth=3.2;ctx.lineCap='round';
+    for(let i=0;i<8;i++){
+      const a=-Math.PI/2+i*Math.PI/4;
+      ctx.beginPath();ctx.arc(50,35,23,a-.125,a+.125);ctx.stroke();
+    }
+    ctx.lineWidth=3.4;ctx.beginPath();ctx.arc(50,35,13,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(65,48,11,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#111';ctx.fillRect(59,46.5,12,3);
   }
   function pauseViewVisible(){return s.running&&s.paused&&(s.page==='idle'||(s.page==='heating'&&s.heat&&s.heatPaused&&!heatPauseScreen))}
   function drawBatteryGlyph(stage){
@@ -545,6 +578,8 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
       }else if(((s.wakeFlow||s.powerOffSequence)&&s.wakeStage==='shutdown')||(s.lowBatteryFlow&&s.lowBatteryStage==='shutdown')){
         ctx.textAlign='center';ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(50,28,15,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(50,28,15,-Math.PI/2,-Math.PI/2+Math.PI*2*s.shutdownProgress);ctx.stroke();ctx.font='600 9px "Aeonik Soft Pro",Arial,sans-serif';ctx.fillText('Power off',50,59);ctx.textAlign='left';
       }
+    }else if(s.page==='red-unavailable'){
+      drawRedUnavailable();
     }else if(s.page==='pairing'){
       if(pairingBluetooth.complete&&pairingBluetooth.naturalWidth)ctx.drawImage(pairingBluetooth,30,15,40,40);
       for(let i=0;i<6;i++){ctx.globalAlpha=i%3===pairingFrame?0.9:0.28;ctx.beginPath();ctx.arc(i<3?18+i*6:70+(i-3)*4,35,0.95,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
@@ -579,6 +614,7 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
     }else if(s.page==='heating'){
       ctx.font='600 26px \"Aeonik Soft Pro\",Arial,sans-serif';ctx.fillText(`${s.heatTemp}°`,36,24);
     }
+    if(s.programMode&&s.power&&!s.batteryFlow&&!s.maintenanceFlow&&!s.wakeFlow&&!s.lowBatteryFlow&&!s.faultFlow&&!s.powerOffSequence&&((s.page==='idle'&&!s.running)||pauseViewVisible()))drawProgramIcon();
   }
   function baseScreen(){
     if(s.faultFlow){if(s.faultStage==='running'||s.faultStage==='resumed')return 'runBase';if(s.faultStage==='fault'||s.faultStage==='faultAgain')return 'figma/fault-u32';if(s.faultStage==='paused')return 'figma/fault-paused';if(s.faultStage==='logo')return 'off';if(s.faultStage==='returned')return 'standby-stimulation';return 'modeBlank'}
@@ -605,7 +641,9 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
     }
     if(!s.power)return 'modeBlank';
     if(s.page==='boot')return 'modeBlank';
+    if(s.page==='red-unavailable')return 'modeBlank';
     if(s.page==='level')return 'levelDynamic';
+    if(s.page==='mode')return s.programMode?'program':`mode-card-${modes[s.mode]}`;
     if(s.page==='heat-settings')return 'heatSettings';
     if(s.running&&s.paused&&s.heat&&s.heatPaused)return heatPauseScreen?'heatingPauseDynamic':`idle-pause-${modes[s.mode]}-dynamic`;
     if(s.heat&&s.heatPaused)return 'heatingPauseDynamic';
@@ -615,7 +653,6 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
     if(s.page==='pairing')return 'modeBlank';
     if(s.page==='connectionFailed')return 'connection-failed';
     if(s.page==='reset')return 'reset';
-    if(s.page==='mode')return `mode-card-${modes[s.mode]}`;
     if(s.page==='done')return 'done';
     if(s.running&&s.paused&&s.page==='idle')return `idle-pause-${modes[s.mode]}-dynamic`;
     if(s.running)return 'runDynamic';
@@ -626,12 +663,17 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
     const key=baseScreen();
     const isStandby=!s.batteryFlow&&!s.maintenanceFlow&&!s.wakeFlow&&!s.lowBatteryFlow&&!s.powerOffSequence&&s.power&&s.page==='idle'&&!s.running;
     const standbyMode=isStandby?(s.batteryLow?`standby-low-on-${modes[s.mode]}${s.bluetoothStatus!=='connected'?'-no-bt':''}`:`standby-${modes[s.mode]}${s.bluetoothStatus!=='connected'?'-no-bt':''}`):'';
-    const visualKey=isStandby?standbyMode:(key==='runDynamic'?'runBase':(key==='heatingPauseDynamic'?'heatingPauseDynamic':(key==='heating'&&s.paused?'heatingPauseDynamic':(key==='heatSettings'||key==='heating'?'heatSettingsDynamic':key))));
+    let visualKey=key;
+    if(isStandby)visualKey=standbyMode;
+    else if(key==='runDynamic')visualKey='runBase';
+    else if(key==='heatingPauseDynamic'||(key==='heating'&&s.heatPaused))visualKey='heatingPauseDynamic';
+    else if(key==='heatSettings'||key==='heating')visualKey='heatSettingsDynamic';
+    screen.classList.toggle('program-icon-only',s.programMode&&(isStandby||key.startsWith('idle-pause-')));
     const nextScreenSrc=asset(`assets/ui/${visualKey}.png`);
     if(screen.getAttribute('src')!==nextScreenSrc){screen.classList.add('hidden');overlay.classList.add('hidden');screen.src=nextScreenSrc}
     else if(screen.complete&&screen.naturalWidth){screen.classList.remove('hidden');overlay.classList.remove('hidden');drawOverlay()}
     else{screen.classList.add('hidden');overlay.classList.add('hidden')}
-    const sequence=s.faultFlow&&['running','resumed'].includes(s.faultStage)?modes[s.mode]:(s.page==='boot'?'boot':(s.page==='heating'&&!s.heatPaused?'heating':s.page==='red'?'red':(s.running&&!s.paused&&s.page==='idle'?modes[s.mode]:'')));
+    const sequence=s.faultFlow&&['running','resumed'].includes(s.faultStage)?modes[s.mode]:(s.page==='boot'?'boot':(s.page==='heating'&&!s.heatPaused?'heating':s.page==='red'?'red':(s.running&&!s.paused&&s.page==='idle'?(s.programMode?'mixed':modes[s.mode]):'')));
     if(sequence){if(activeSequence!==sequence)playSequence(sequence,sequence!=='boot')}
     else stopMotion();
   }
@@ -717,7 +759,7 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
       if(kind==='red'&&s.page==='red-settings'){
         s.red=1;
         if(s.redElapsed>=s.redMinutes*60){s.redElapsed=s.redMinutes*60;s.red=0;s.page='idle';render();return}
-        s.page='red';render();startRedElapsed();
+        s.page='red';render();startRedElapsed();scheduleRedPeek();
       }
     },3000);
   }
@@ -736,7 +778,7 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
   function runPowerFlow(type){
     clearBatteryFlow();clearMaintenanceFlow();
     clearTimeout(lowBatteryTimer);lowBatteryTimer=0;s.lowBatteryFlow=false;s.lowBatteryStage='';updateLowBatteryNodes();s.powerOffSequence=false;clearTimeout(selectionTimer);clearTimeout(restoreTimer);clearTimeout(heatPeekTimer);stopHeatPauseCycle();clearInterval(redTimer);clearWakeTimers();s.wakeFlow=false;updateWakeNodes();clearSystemFlow();
-    s.flowType=type;s.running=false;s.paused=false;s.runElapsed=0;s.heat=0;s.heatPaused=false;s.heatingElapsed=0;s.red=0;s.redElapsed=0;s.night=false;s.bluetoothStatus='connecting';s.bluetoothVisible=true;s.page='boot';s.power=true;stopMotion();render();setFlowStatus(type==='first'?'长按电源 2 秒 → Momcozy 开机动画 → 首次蓝牙绑定。':'长按电源 2 秒 → Momcozy 开机动画 → 蓝牙回连。')
+    s.flowType=type;s.running=false;s.paused=false;s.programMode=false;s.mode=0;s.runElapsed=0;s.heat=0;s.heatPaused=false;s.heatingElapsed=0;s.red=0;s.redElapsed=0;s.night=false;s.bluetoothStatus='connecting';s.bluetoothVisible=true;s.page='boot';s.power=true;stopMotion();render();setFlowStatus(type==='first'?'长按电源 2 秒 → Momcozy 开机动画 → 首次蓝牙绑定。':'长按电源 2 秒 → Momcozy 开机动画 → 蓝牙回连。')
   }
   document.querySelectorAll('.result-button[data-result]').forEach(button=>button.addEventListener('click',()=>{
     s.flowOutcome=button.dataset.result;
@@ -745,7 +787,14 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
   }));
   document.querySelectorAll('.flow-trigger[data-flow]').forEach(button=>button.addEventListener('click',()=>runPowerFlow(button.dataset.flow)));
   function scheduleHeatPeek(){clearTimeout(heatPeekTimer);if(s.heat&&s.running&&!s.heatPaused)heatPeekTimer=setTimeout(()=>{if(s.heat&&s.running&&!s.heatPaused&&s.page==='heating'){s.page='idle';render()}},HEAT_PEEK_MS)}
-  function startRedElapsed(){clearInterval(redTimer);redTimer=setInterval(()=>{if(s.page!=='red'){clearInterval(redTimer);return}s.redElapsed++;if(s.redElapsed>=s.redMinutes*60){s.redElapsed=s.redMinutes*60;s.red=0;s.page='idle';clearInterval(redTimer)}render()},1000)}
+  function scheduleRedPeek(){clearTimeout(redPeekTimer);if(s.red&&s.page==='red')redPeekTimer=setTimeout(()=>{if(s.red&&s.page==='red'){s.page='idle';render()}},RED_PEEK_MS)}
+  function startRedElapsed(){clearInterval(redTimer);redTimer=setInterval(()=>{
+    if(!s.red){clearInterval(redTimer);redTimer=0;return}
+    // The therapy keeps counting while its settings or the pumping screen is visible.
+    s.redElapsed++;
+    if(s.redElapsed>=s.redMinutes*60){s.redElapsed=s.redMinutes*60;s.red=0;clearInterval(redTimer);redTimer=0;clearTimeout(redPeekTimer);if(s.page==='red'||s.page==='red-settings')s.page='idle';render()}
+    else if(s.page==='red')drawOverlay();
+  },1000)}
   function transientPage(page){
     clearTimeout(restoreTimer);
     if(!['mode','level'].includes(s.page))transientReturnPage=s.page;
@@ -754,10 +803,11 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
     if(['mode','level'].includes(page))restoreTimer=setTimeout(()=>{
       s.page=transientReturnPage;
       if(s.running&&s.paused&&s.heat&&s.heatPaused)startHeatPauseCycle();
+      if(s.red&&s.page==='red')scheduleRedPeek();
       render();
     },3000)
   }
-  function beginPower(){clearTimeout(selectionTimer);clearTimeout(restoreTimer);clearTimeout(heatPeekTimer);stopHeatPauseCycle();s.power=true;s.running=false;s.paused=false;s.heat=0;s.heatPaused=false;s.heatingElapsed=0;s.red=0;s.page='boot';stopMotion();render()}
+  function beginPower(){clearTimeout(selectionTimer);clearTimeout(restoreTimer);clearTimeout(heatPeekTimer);clearTimeout(redPeekTimer);clearInterval(redTimer);redTimer=0;stopHeatPauseCycle();s.power=true;s.running=false;s.paused=false;s.programMode=false;s.mode=0;s.heat=0;s.heatPaused=false;s.heatingElapsed=0;s.red=0;s.redElapsed=0;s.page='boot';stopMotion();render()}
   function togglePower(){if(!s.power){beginPower();return}clearTimeout(selectionTimer);clearTimeout(restoreTimer);clearTimeout(heatPeekTimer);stopHeatPauseCycle();clearInterval(redTimer);heatPauseScreen=false;transientReturnPage='idle';s.power=false;s.running=false;s.paused=false;s.runElapsed=0;s.heat=0;s.heatPaused=false;s.heatingElapsed=0;s.red=0;s.redElapsed=0;s.night=false;s.page='off';stopMotion();render()}
   function startPowerOffSequence(){
     clearBatteryFlow();clearMaintenanceFlow();
@@ -793,23 +843,37 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
   }
   function powerDouble(){
     if(!s.power)return;
+    const completedPumping=s.running;
     clearTimeout(selectionTimer);clearTimeout(restoreTimer);clearTimeout(heatPeekTimer);stopHeatPauseCycle();clearInterval(redTimer);
     transientReturnPage='idle';heatPauseScreen=false;pauseBlink=true;pauseBlinkNextAt=0;
-    s.running=false;s.paused=false;s.runElapsed=0;s.heat=0;s.heatPaused=false;s.heatingElapsed=0;s.red=0;s.redElapsed=0;s.page='idle';render();
+    s.running=false;s.paused=false;s.runElapsed=0;s.heat=0;s.heatPaused=false;s.heatingElapsed=0;s.red=0;s.redElapsed=0;s.page=completedPumping?'done':'idle';render();
+    if(completedPumping)restoreTimer=setTimeout(()=>{if(s.power&&s.page==='done'){s.page='idle';render()}},3000);
   }
   function adjust(delta){
     if(!s.power)return;
-    if(['red','red-settings'].includes(s.page)||s.red){s.redMinutes=Math.max(5,Math.min(10,s.redMinutes+delta*5));s.red=1;s.page='red-settings';clearInterval(redTimer);render();scheduleSelection('red');return}
+    if(['red','red-settings'].includes(s.page)){s.redMinutes=Math.max(5,Math.min(10,s.redMinutes+delta*5));s.red=1;s.page='red-settings';clearTimeout(redPeekTimer);render();scheduleSelection('red');return}
     if(s.running&&s.paused){s.level=Math.max(1,Math.min(15,s.level+delta));transientPage('level');return}
     if(['heating','heat-settings'].includes(s.page)){s.heatTemp=Math.max(36,Math.min(41,s.heatTemp+delta));s.page='heating';render();if(s.heat&&!s.heatPaused)scheduleHeatPeek();return}
     if(s.running){s.level=Math.max(1,Math.min(15,s.level+delta));transientPage('level');return}
     if(s.paused){s.level=Math.max(1,Math.min(15,s.level+delta));transientPage('level');return}
-    if(s.heat){s.heatTemp=Math.max(36,Math.min(41,s.heatTemp+delta));s.heat=0;s.heatPaused=false;s.page='heat-settings';render();scheduleSelection('heat');return}
     s.level=Math.max(1,Math.min(15,s.level+delta));transientPage('level');
   }
-  function modeShort(){if(!s.power)return;s.mode=(s.mode+1)%modes.length;transientPage('mode')}
+  function modeShort(){if(!s.power)return;s.programMode=false;s.mode=(s.mode+1)%modes.length;transientPage('mode')}
+  document.querySelector('#programTrigger').addEventListener('click',()=>{
+    if(!s.power){s.power=true;s.running=false;s.paused=false;s.page='idle'}
+    clearTimeout(selectionTimer);clearTimeout(restoreTimer);s.programMode=true;s.mode=0;
+    transientPage('mode');
+    setFlowStatus('Program 模式已选中；星形状态按交互稿显示，运行波形暂用 Mixed。');
+  });
+  document.querySelector('#redUnavailableTrigger').addEventListener('click',()=>{
+    clearTimeout(selectionTimer);clearTimeout(restoreTimer);clearTimeout(heatPeekTimer);clearTimeout(redPeekTimer);
+    clearInterval(redTimer);redTimer=0;stopHeatPauseCycle();s.power=true;s.running=false;s.paused=false;
+    s.heat=0;s.heatPaused=false;s.red=0;s.redElapsed=0;s.page='red-unavailable';render();
+    setFlowStatus('红光开启条件不满足：显示禁用红光状态，3 秒后返回待机。');
+    restoreTimer=setTimeout(()=>{if(s.page==='red-unavailable'){s.page='idle';render()}},3000);
+  });
   function heatShort(){
-    if(!s.power)return;clearInterval(redTimer);s.red=0;
+    if(!s.power)return;clearInterval(redTimer);redTimer=0;clearTimeout(redPeekTimer);s.red=0;
     if(s.heat){
       if(s.heatPaused){s.heatPaused=false;stopHeatPauseCycle();s.page='heating';render();if(s.running)scheduleHeatPeek();return}
       if(s.page!=='heating'){s.page='heating';render();scheduleHeatPeek()}
@@ -819,8 +883,8 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
     if(s.running&&!s.paused)scheduleHeatPeek();
   }
   function heatDouble(){clearTimeout(selectionTimer);clearTimeout(heatPeekTimer);stopHeatPauseCycle();s.heat=0;s.heatPaused=false;s.page='idle';render()}
-  function redShort(){if(!s.power)return;clearTimeout(selectionTimer);clearTimeout(heatPeekTimer);stopHeatPauseCycle();s.heat=0;s.heatPaused=false;clearInterval(redTimer);if(!s.red)s.redElapsed=0;s.red=1;s.page='red-settings';render();scheduleSelection('red')}
-  function redDouble(){clearTimeout(selectionTimer);clearInterval(redTimer);stopHeatPauseCycle();s.red=0;s.page='idle';render()}
+  function redShort(){if(!s.power)return;clearTimeout(selectionTimer);clearTimeout(heatPeekTimer);clearTimeout(redPeekTimer);stopHeatPauseCycle();s.heat=0;s.heatPaused=false;if(!s.red)s.redElapsed=0;s.red=1;s.page='red-settings';render();scheduleSelection('red')}
+  function redDouble(){clearTimeout(selectionTimer);clearInterval(redTimer);redTimer=0;clearTimeout(redPeekTimer);stopHeatPauseCycle();s.red=0;s.page='idle';render()}
   function longAction(k){
     if(s.faultFlow){if(k==='power'&&s.faultStage!=='shutdown')startPowerOffSequence();return}
     if(s.batteryFlow){if(s.batteryFlow==='reminder'&&s.batteryStage==='returned')clearBatteryFlow();else{if(k==='power'&&s.batteryFlow==='charging'&&s.batteryStage==='full')setBatteryStage('charging','shutdown');return}}
@@ -831,7 +895,7 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
     if(wakeFlowKey())return;
     if(k==='mode'){if(s.power){s.night=!s.night;render();setFlowStatus(s.night?'夜灯已开启：上部透明罩柔和内发光。':'夜灯已关闭。')}return}
     if(k==='plus'){if(s.power){clearTimeout(restoreTimer);s.page='pairing';render();restoreTimer=setTimeout(()=>{s.page='idle';render()},4000)}return}
-    if(k==='minus'){if(!s.power)return;s.running=false;s.paused=false;s.level=3;s.heat=0;s.red=0;s.mode=0;s.page='reset';render();clearTimeout(restoreTimer);restoreTimer=setTimeout(()=>{s.page='idle';render()},3000)}
+    if(k==='minus'){if(!s.power)return;clearInterval(redTimer);redTimer=0;clearTimeout(redPeekTimer);s.running=false;s.paused=false;s.level=3;s.heat=0;s.red=0;s.programMode=false;s.mode=0;s.page='reset';render();clearTimeout(restoreTimer);restoreTimer=setTimeout(()=>{s.page='idle';render()},3000)}
   }
   function shortAction(k){if(s.faultFlow){if(k==='power'&&s.faultStage==='paused')setFaultStage('resumed');return}if(s.batteryFlow){if(s.batteryFlow==='reminder'&&s.batteryStage==='returned')clearBatteryFlow();else{if(k==='power'&&s.batteryFlow==='charging'&&s.batteryStage==='full')setBatteryStage('charging','shutdown');return}}if(s.maintenanceFlow&&s.maintenanceStage!=='returned'||s.lowBatteryFlow||s.powerOffSequence||wakeFlowKey())return;if(s.maintenanceFlow)clearMaintenanceFlow();if(k==='power')powerShort();else if(k==='plus')adjust(1);else if(k==='minus')adjust(-1);else if(k==='mode')modeShort();else if(k==='heat')heatShort();else if(k==='red')redShort()}
   function doubleAction(k){if(s.faultFlow)return;if(s.batteryFlow){if(s.batteryFlow==='reminder'&&s.batteryStage==='returned')clearBatteryFlow();else return}if(s.maintenanceFlow&&s.maintenanceStage!=='returned')return;if(s.maintenanceFlow)clearMaintenanceFlow();if(k==='power')powerDouble();if(k==='heat')heatDouble();if(k==='red')redDouble()}
@@ -860,7 +924,15 @@ body{font-family:"Aeonik Soft Pro",Arial,"PingFang SC","Microsoft YaHei",sans-se
   });
   window.addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='Space'){e.preventDefault();powerShort()}if(e.key==='ArrowUp')adjust(1);if(e.key==='ArrowDown')adjust(-1)});
   setInterval(()=>{
-    if(s.running&&!s.paused){s.runElapsed++;if(s.page==='idle')drawOverlay()}
+    if(s.running&&!s.paused){
+      s.runElapsed++;
+      if(s.runElapsed>=25*60){
+        s.runElapsed=25*60;s.paused=true;pauseBlink=true;
+        if(s.heat){s.heatPaused=true;s.page='heating';clearTimeout(heatPeekTimer);startHeatPauseCycle()}
+        else s.page='idle';
+        render();
+      }else if(s.page==='idle')drawOverlay();
+    }
     if(s.heat&&!s.heatPaused){s.heatingElapsed++;if(s.heatingElapsed>=HEAT_DURATION_SEC){s.heat=0;s.heatPaused=false;clearTimeout(heatPeekTimer);if(s.page==='heating')s.page='idle';render()}}
   },1000);
   function animatePauseBlink(now){
